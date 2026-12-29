@@ -1,891 +1,774 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PsychClarity India — Factual Mental Health repository</title>
-  
-  <!-- Editorial Fonts: Newsreader (Serif) & Inter (Sans-serif) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+"use client"
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: '#FAF8F5',
-            surface: '#FFFFFF',
-            ink: '#1E293B',
-            muted: '#64748B',
-            line: '#E2DED5',
-            sage: {
-              DEFAULT: '#2C6E63',
-              dark: '#21544B',
-              light: '#EAF2F0'
-            },
-            amberwarm: {
-              DEFAULT: '#C27D38',
-              light: '#FDF4EA'
-            }
-          },
-          fontFamily: {
-            serif: ['Newsreader', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+import { useEffect, useId, useRef, useState } from "react"
+import { LiquidIntelligenceHero } from "@/components/ui/liquid-intelligence-hero"
+
+function PsychClarityMark() {
+  const prefix = useId().replace(/:/g, "")
+  return (
+    <svg aria-hidden="true" viewBox="0 0 780 560" className="h-7 w-auto">
+      <defs>
+        <linearGradient id={prefix + "teal"} x1="0" y1="1" x2=".86" y2=".04">
+          <stop stopColor="#08433d" />
+          <stop offset="1" stopColor="#0c7a6d" />
+        </linearGradient>
+        <linearGradient id={prefix + "mint"} x1="0" y1="0" x2=".78" y2=".92">
+          <stop stopColor="#0c7a6d" />
+          <stop offset=".62" stopColor="#108d7c" />
+          <stop offset="1" stopColor="#57d3c1" />
+        </linearGradient>
+        <linearGradient id={prefix + "flow"} x1="0" y1=".7" x2="1" y2=".49">
+          <stop stopColor="#08202b" />
+          <stop offset=".63" stopColor="#108d7c" />
+          <stop offset="1" stopColor="#9ee8dc" />
+        </linearGradient>
+      </defs>
+      <circle cx="215" cy="375" r="110" fill={"url(#" + prefix + "teal)"} />
+      <circle cx="565" cy="375" r="110" fill={"url(#" + prefix + "flow)"} />
+      <circle cx="390" cy="175" r="120" fill={"url(#" + prefix + "mint)"} />
+      <circle
+        cx="390"
+        cy="290"
+        r="195"
+        fill="none"
+        stroke="#9ee8dc"
+        strokeWidth="22"
+        strokeDasharray="36 44"
+        opacity="0.7"
+      />
+    </svg>
+  )
+}
+
+const HERO_SETTINGS = {
+  brand: "PsychClarity",
+  title: "Understanding",
+  emphasis: "Mental Health",
+  description:
+    "Find the right kind of support, check who you trust, and connect people, professionals, and regulators in India.",
+  speed: 1,
+  liquidLettering: true,
+  showFinishes: true,
+}
+
+type Topic = {
+  name: string
+  defaultPro: string
+  symptoms: string[]
+  therapies: string
+  tint: string
+}
+
+const TOPICS: Topic[] = [
+  { name: "Stress and anxiety", defaultPro: "Psychologist or counsellor", symptoms: ["Constant worry", "Panic feelings", "Exam or work pressure", "Trouble sleeping"], therapies: "CBT, REBT, ACT, mindfulness-based work", tint: "#ffe0ec" },
+  { name: "Low mood or grief", defaultPro: "Psychologist or counsellor", symptoms: ["Loss of someone", "Little interest in things", "Feeling lonely", "Low energy"], therapies: "CBT, interpersonal therapy, grief work", tint: "#dff1ff" },
+  { name: "Relationship or family", defaultPro: "Psychologist or counsellor", symptoms: ["Couple conflict", "Family conflict", "Separation", "Parenting"], therapies: "Couple therapy, family therapy", tint: "#e3f8d8" },
+  { name: "Trauma", defaultPro: "Clinical psychologist", symptoms: ["A distressing event", "Flashbacks or nightmares", "Avoiding reminders"], therapies: "Trauma-focused CBT, EMDR", tint: "#fff0c2" },
+  { name: "Child or teenager (for parents)", defaultPro: "Clinical psychologist", symptoms: ["Learning or attention", "Behaviour", "Development delay", "Emotional worries"], therapies: "Play therapy, behaviour therapy, parent training", tint: "#ece3ff" },
+  { name: "Addiction", defaultPro: "Psychiatrist", symptoms: ["Alcohol", "Tobacco", "Other substances", "Gaming, betting or screens"], therapies: "Motivational interviewing, CBT, medical de-addiction care", tint: "#ffe0ec" },
+  { name: "Memory or older adults", defaultPro: "Psychiatrist", symptoms: ["Forgetting recent things", "Confusion", "Change in behaviour", "Caregiver stress"], therapies: "Medical check, memory assessment, caregiver support", tint: "#dff1ff" },
+  { name: "Unusual experiences or very high energy", defaultPro: "Psychiatrist", symptoms: ["Seeing or hearing things others don't", "Very little sleep with high energy", "Strong fears others don't share"], therapies: "Psychiatric care first, therapy alongside", tint: "#e3f8d8" },
+  { name: "I'm not sure", defaultPro: "Psychologist or counsellor", symptoms: ["Something feels off", "Someone suggested I get help", "I want an assessment"], therapies: "Decide together after a first session", tint: "#fff0c2" },
+]
+
+type RoleCard = {
+  id: string
+  role: string
+  badge: string
+  color: string
+  accent: string
+  summary: string
+  helpsWith: string
+  regulator: string
+  regUrl: string
+  glyph: "doctor" | "mind" | "heart" | "book" | "people" | "art" | "pulse" | "shield"
+}
+
+const ROLES: RoleCard[] = [
+  { id: "psychiatrist", role: "Psychiatrist", badge: "Can Prescribe", color: "#d5f3ee", accent: "#0c7a6d", summary: "Medical doctor specialised in mental health.", helpsWith: "Diagnosis, medicines, hospital care, and some therapy.", regulator: "National Medical Commission (NMC)", regUrl: "https://nmc.org.in/information-desk/indian-medical-register", glyph: "doctor" },
+  { id: "clinical-psych", role: "Clinical psychologist", badge: "RCI Registered", color: "#e9e2ff", accent: "#5b2fd6", summary: "Psychologist with RCI-recognised clinical training. Includes Associate level.", helpsWith: "Assessment, diagnosis support, and therapy. No medicines.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "mind" },
+  { id: "rehab-psych", role: "Rehabilitation psychologist", badge: "RCI Registered", color: "#dff1ff", accent: "#1d5fa7", summary: "Works with disability and recovery.", helpsWith: "Assessment, adjustment, and skills support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "heart" },
+  { id: "rehab-counsellor", role: "Rehabilitation counsellor / SW", badge: "Disability Support", color: "#fff0c2", accent: "#8c6500", summary: "Rehabilitation workers for persons with disabilities.", helpsWith: "Guidance, services, and community support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "people" },
+  { id: "special-ed", role: "Special educator", badge: "Learning Needs", color: "#e3f8d8", accent: "#2d6a22", summary: "Teacher trained for learning and developmental needs.", helpsWith: "Individual learning plans and skills training.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "book" },
+  { id: "non-clinical", role: "Psychologist (non-clinical)", badge: "Talk Therapy", color: "#ffe0ec", accent: "#9e2953", summary: "Such as counselling, school, or organisational psychologists.", helpsWith: "Talk therapy and guidance within their training.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "mind" },
+  { id: "ibh-counsellor", role: "Integrated behaviour health counsellor", badge: "Health Care", color: "#d5f3ee", accent: "#0c7a6d", summary: "Counsellor working alongside health care teams.", helpsWith: "Counselling and behaviour support.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "heart" },
+  { id: "health-ed", role: "Health educator or counsellor", badge: "Chronic Illness", color: "#e9e2ff", accent: "#5b2fd6", summary: "Includes disease and diabetes counsellors.", helpsWith: "Information and support for living with illness.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "book" },
+  { id: "social-worker", role: "Social worker (incl. psychiatric)", badge: "Family & Systems", color: "#dff1ff", accent: "#1d5fa7", summary: "Trained in social and family support.", helpsWith: "Family work and linking to services. May also register with SMHA.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "people" },
+  { id: "behav-analyst", role: "Behavioural analyst", badge: "Behaviour Plans", color: "#fff0c2", accent: "#8c6500", summary: "Studies and changes behaviour patterns.", helpsWith: "Behaviour plans, often for children.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
+  { id: "support-worker", role: "Mental health support worker", badge: "Care Team", color: "#e3f8d8", accent: "#2d6a22", summary: "Supports care under a multidisciplinary team.", helpsWith: "Day-to-day support and follow-up.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "shield" },
+  { id: "arts-therapist", role: "Art, dance or movement therapist", badge: "Expressive", color: "#ffe0ec", accent: "#9e2953", summary: "Uses creative or movement methods.", helpsWith: "Expressive therapy beyond talk alone.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "art" },
+  { id: "ot", role: "Occupational therapist", badge: "Daily Routines", color: "#d5f3ee", accent: "#0c7a6d", summary: "Helps people manage daily activities.", helpsWith: "Routines, skills, and return to work or school.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
+  { id: "mh-nurse", role: "Mental health nurse", badge: "Clinical Care", color: "#e9e2ff", accent: "#5b2fd6", summary: "Nurse caring for people with mental illness.", helpsWith: "Medicine support, monitoring, and recovery care.", regulator: "State Nursing Council", regUrl: "", glyph: "doctor" },
+  { id: "ayush", role: "AYUSH mental health specialist", badge: "AYUSH PG", color: "#fff0c2", accent: "#8c6500", summary: "Holds a recognised postgraduate AYUSH qualification.", helpsWith: "Care within their system of medicine.", regulator: "State AYUSH register", regUrl: "", glyph: "shield" },
+  { id: "coach", role: "Coach or peer supporter", badge: "Non-Clinical", color: "#dff1ff", accent: "#1d5fa7", summary: "Shares experience or motivates.", helpsWith: "Listening and encouragement. Not therapy.", regulator: "No statutory register", regUrl: "", glyph: "heart" },
+]
+
+const POLICIES = {
+  pub: [
+    { name: "Mental Healthcare Act, 2017", pro: "Gives a legal right to access mental healthcare and protects patients' rights.", con: "Uneven rollout. A tracker seven years on found many states without review boards to hear complaints.", url: "https://cmhlp.org/imho/blog/tracking-the-mental-healthcare-act-2017-7-years-on/" },
+    { name: "Tele-MANAS helpline", pro: "Free, 24x7 phone support in many languages.", con: "A helpline is not the same as ongoing therapy with one person.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226319&reg=48&lang=2" },
+    { name: "Data protection (DPDP Act and Rules)", pro: "Requires notice, consent and security for personal data.", con: "Main duties start only in May 2027.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf" },
+  ],
+  pro: [
+    { name: "NCAHP Act, 2021", pro: "Creates registers for many professions, including psychologists and counsellors.", con: "Registration open in only three states so far. Some rules still draft.", url: "https://mohfw.gov.in/sites/default/files/NCAHP%20Act_1.pdf" },
+    { name: "RCI Act, 1992", pro: "A searchable register for clinical and rehabilitation professionals.", con: "Titles and routes confuse the public and students.", url: "https://rehabcouncil.nic.in" },
+    { name: "Who counts under the 2017 Act", pro: "A defined list of mental health professionals makes responsibility clear.", con: "Many counsellors and non-clinical psychologists fall outside it.", url: "https://nyaaya.org/themes/mental-health/" },
+  ],
+}
+
+const NEWS = [
+  { tag: "Court order", title: "Kerala High Court: verify before consulting (9 Dec 2026)", body: "The court directed NCAHP to issue a public advisory within three weeks. Next hearing: 20 January 2027.", note: "Check registration. We have not confirmed whether the advisory is out yet.", url: "https://www.livelaw.in/high-court/kerala-high-court/kerala-high-court-public-advisory-verification-psychologists-and-counsellors-registration-562063", src: "Source: LiveLaw" },
+  { tag: "Live", title: "NCAHP registration portal opens (7 Dec 2026)", body: "Open in three states, with others to follow.", note: "Eligible professionals in those states can apply.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346613&reg=48&lang=2", src: "Source: PIB (official)" },
+  { tag: "Draft", title: "Provisional registration rules (3 Nov 2026)", body: "Proposed route for some people already working who don't meet full criteria. Comments closed 4 December.", note: "This is not final.", url: "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2334877&reg=48&lang=2", src: "Source: PIB (official)" },
+  { tag: "Notified", title: "NCAHP registration regulations (Sept 2026)", body: "Sets up State and Central registers, with renewal every five years.", note: "A degree alone does not register you.", url: "https://www.therapycouncil.org/news/ncahp-registration-regulations-2026", src: "Source: Therapy Council" },
+  { tag: "Notified", title: "RCI renames psychology degrees (3 May 2026)", body: "For example, M.A. Clinical Psychology becomes Master in Clinical Psychology.", note: "Check updated nomenclature on the RCI portal.", url: "https://rehabcouncil.nic.in/document/change-of-nomenclature-of-courses-in-clinical-psychology-rehabilitation-psychology/", src: "Source: RCI (official)" },
+  { tag: "Upcoming", title: "Data protection duties start (13 May 2027)", body: "Consent, notice and security rules under the DPDP Rules take effect for organisations handling personal data.", note: "Upcoming compliance milestone.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf", src: "Source: PIB" },
+]
+
+const DANGER_RE = /suicid|kill(ing)? (myself|me\b)|end(ing)? (my life|it all)|(want|wanted|wish) to die|wanna die|wish i (was|were) dead|self[- ]?harm|(hurt|cut|harm)(ing)? myself|better off dead|reason to live|(don'?t|do not) want to (live|be alive|exist)|hits me|hitting me|beats me|abus|unsafe|overdos/
+const WORD_RES = [
+  /stress|anxi|worr|panic|exam|pressure|sleep|nervous|overthink/,
+  /sad|low\b|depress|grie|died|loss|lonely|alone|crying|cry\b|empty/,
+  /relationship|marriage|husband|wife|partner|family|parents|divorce|separat|break ?up|fight/,
+  /trauma|flashback|nightmare|accident|assault|attack/,
+  /child|kid\b|son\b|daughter|teen|school|adhd|autis/,
+  /alcohol|drink|smok|tobacco|drug|substance|gambl|betting|gaming|addict|screen time/,
+  /memory|forget|confus|dementia|elderly|grand(ma|pa|mother|father)/,
+  /voices|hallucin|seeing things|hearing things|paranoi|manic|mania|no sleep/,
+]
+
+function CharacterAvatar({ glyph, accent }: { glyph: RoleCard["glyph"]; accent: string }) {
+  return (
+    <svg viewBox="0 0 80 80" className="h-16 w-16" aria-hidden="true">
+      <circle cx="40" cy="40" r="36" fill="#ffffff" stroke={accent} strokeWidth="2.5" />
+      <circle cx="40" cy="30" r="11" fill="#f1c29b" />
+      <path d="M24 62c2-12 10-18 16-18s14 6 16 18" fill={accent} />
+      {glyph === "doctor" && <path d="M33 48v7m14-7v7M33 55h14" stroke="#fff" strokeWidth="2.2" fill="none" />}
+      {glyph === "mind" && <circle cx="40" cy="18" r="3" fill={accent} />}
+      {glyph === "heart" && <path d="M40 58s-7-4.5-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 47 49c0 4.5-7 9-7 9z" fill="#fff" />}
+      {glyph === "book" && <rect x="33" y="48" width="14" height="10" rx="1.5" fill="#fff" />}
+      {glyph === "people" && (
+        <>
+          <circle cx="24" cy="37" r="6" fill={accent} opacity="0.35" />
+          <circle cx="56" cy="37" r="6" fill={accent} opacity="0.35" />
+        </>
+      )}
+      {glyph === "art" && <path d="M31 56l18-10" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />}
+      {glyph === "pulse" && <path d="M29 53h5l3-5 4 9 3-4h7" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />}
+      {glyph === "shield" && <path d="M40 46l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z" fill="#fff" />}
+      <circle cx="36" cy="30" r="1.4" fill="#222" />
+      <circle cx="44" cy="30" r="1.4" fill="#222" />
+      <path d="M36 34.5q4 3 8 0" stroke="#222" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function PixelFishTank({ onPickTopic }: { onPickTopic: (t: Topic) => void }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const swimRef = useRef(0)
+  const [query, setQuery] = useState("")
+  const [msg, setMsg] = useState("")
+  const [isSos, setIsSos] = useState(false)
+  const [hits, setHits] = useState<Topic[]>([])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const box = boxRef.current
+    if (!canvas || !box) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    let w = 0
+    let h = 0
+    let pointer: [number, number] | null = null
+    let raf = 0
+    const colors = ["#ffd166", "#ff8a65", "#7fe3d0", "#f6a5c0", "#9ec5ff"]
+    const fish = Array.from({ length: 22 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 2,
+      vy: 0,
+      c: colors[i % colors.length],
+      s: 2 + (i % 3),
+    }))
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1
+      const nw = box.clientWidth
+      const nh = box.clientHeight
+      if (!nw) return
+      if (!w) fish.forEach((f) => { f.x *= nw; f.y *= nh })
+      w = nw
+      h = nh
+      canvas.width = w * dpr
+      canvas.height = h * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h)
+      ctx.fillStyle = "rgba(255,255,255,.18)"
+      const t = performance.now() / 40
+      for (let i = 0; i < 14; i++) ctx.fillRect((i * 97) % w, h - ((t + i * 53) % h), 3, 3)
+      fish.forEach((f) => {
+        const u = f.s
+        const dir = f.vx < 0 ? -1 : 1
+        ctx.fillStyle = f.c
+        const px = (a: number, b: number, W: number, H: number) =>
+          ctx.fillRect(Math.round(f.x + (dir > 0 ? a : -a - W) * u), Math.round(f.y + b * u), W * u, H * u)
+        px(-2, -2, 5, 5)
+        px(3, -1, 2, 3)
+        px(-4, -1, 2, 3)
+        px(-6, -3, 2, 2)
+        px(-6, 2, 2, 2)
+        ctx.fillStyle = "#06222f"
+        px(2, -1, 1, 1)
+      })
+    }
+
+    const step = () => {
+      let goal: [number, number, number] | null = null
+      const inp = inputRef.current
+      const boxRect = box.getBoundingClientRect()
+      if (inp) {
+        const r = inp.getBoundingClientRect()
+        if (swimRef.current > 0) {
+          swimRef.current--
+          goal = [r.left - boxRect.left + r.width / 2, r.top - boxRect.top + r.height / 2, 0.09]
+        } else if (document.activeElement === inp) {
+          goal = [r.left - boxRect.left + Math.min(r.width - 12, 24 + query.length * 7), r.top - boxRect.top + r.height / 2, 0.012]
+        }
+      }
+      fish.forEach((f) => {
+        f.vx += (Math.random() - 0.5) * 0.25
+        f.vy += (Math.random() - 0.5) * 0.2
+        if (goal) {
+          const dx = goal[0] - f.x
+          const dy = goal[1] - f.y
+          const d = Math.hypot(dx, dy) || 1
+          f.vx += (dx / d) * goal[2] * 4
+          f.vy += (dy / d) * goal[2] * 4
+        }
+        if (pointer) {
+          const dx = f.x - pointer[0]
+          const dy = f.y - pointer[1]
+          const d = Math.hypot(dx, dy) || 1
+          if (d < 90) {
+            f.vx += (dx / d) * 0.9
+            f.vy += (dy / d) * 0.9
           }
         }
-      }
-    };
-  </script>
-</head>
-<body class="bg-cream text-ink font-sans antialiased selection:bg-sage-light selection:text-sage-dark">
+        const v = Math.hypot(f.vx, f.vy)
+        const max = swimRef.current ? 4 : 1.8
+        if (v > max) { f.vx *= max / v; f.vy *= max / v }
+        f.x += f.vx
+        f.y += f.vy
+        if (f.x < 10) f.vx += 0.3
+        if (f.x > w - 10) f.vx -= 0.3
+        if (f.y < 10) f.vy += 0.3
+        if (f.y > h - 10) f.vy -= 0.3
+      })
+      draw()
+      raf = requestAnimationFrame(step)
+    }
 
-  <!-- Sticky Top Navigation -->
-  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-line">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
-        <span class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center font-serif text-lg font-semibold group-hover:bg-sage-dark transition-colors">P</span>
-        <div>
-          <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-ink block leading-none">PsychClarity <span class="text-sage">India</span></span>
-          <span class="text-[10px] uppercase tracking-wider text-muted font-semibold">Factual Data Repository</span>
+    const onMove = (e: PointerEvent) => {
+      const a = box.getBoundingClientRect()
+      pointer = [e.clientX - a.left, e.clientY - a.top]
+    }
+    const onLeave = () => { pointer = null }
+    box.addEventListener("pointermove", onMove)
+    box.addEventListener("pointerleave", onLeave)
+    const ro = new ResizeObserver(resize)
+    ro.observe(box)
+    resize()
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(step)
+    else draw()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      box.removeEventListener("pointermove", onMove)
+      box.removeEventListener("pointerleave", onLeave)
+    }
+  }, [query])
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = query.toLowerCase().replace(/\u2019/g, "'").replace(/(substance|drug|alcohol) abuse/g, "$1").trim()
+    if (!clean) {
+      setIsSos(false)
+      setMsg("Type a few words first, or pick a tile above.")
+      setHits([])
+      return
+    }
+    if (DANGER_RE.test(clean)) {
+      setIsSos(true)
+      setMsg("You deserve help from a person now. Call 112 or Tele-MANAS 14416 (free, 24x7). If you can, stay with someone you trust.")
+      setHits([])
+      return
+    }
+    setIsSos(false)
+    const matched = WORD_RES.map((r, i) => (r.test(clean) ? i : -1)).filter((i) => i >= 0).slice(0, 3)
+    if (matched.length) {
+      setMsg("These topics may be close. Open one:")
+      setHits(matched.map((i) => TOPICS[i]))
+    } else {
+      setMsg("I couldn't match that. This is a good place to start:")
+      setHits([TOPICS[8]])
+    }
+    swimRef.current = 60
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      className="relative flex min-h-[21rem] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#0c3f55] to-[#06222f] px-4 py-12"
+    >
+      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />
+      <form
+        onSubmit={handleSubmit}
+        className="relative flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-white/30 bg-white/15 p-5 text-white backdrop-blur-md"
+      >
+        <label htmlFor="mind" className="font-bold">
+          Not sure which to pick? Type it in your own words
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={inputRef}
+            id="mind"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setMsg(""); setHits([]) }}
+            maxLength={200}
+            autoComplete="off"
+            placeholder="I can't sleep before exams"
+            className="min-w-0 flex-1 rounded-full bg-white px-4 py-2.5 text-[#14252f] outline-none focus:ring-2 focus:ring-[#ffd166]"
+          />
+          <button
+            type="submit"
+            className="rounded-full bg-[#ffd166] px-5 py-2.5 font-bold text-[#14252f] transition hover:brightness-95"
+          >
+            Find my topic
+          </button>
         </div>
-      </a>
-
-      <!-- Two-Page Switcher (Desktop) -->
-      <nav class="hidden md:flex items-center gap-1.5 bg-surface border border-line rounded-xl p-1 text-xs font-semibold">
-        <button id="nav-page-1" type="button" data-page="page1" class="page-btn px-3.5 py-2 rounded-lg text-muted hover:text-ink transition-colors">
-          1. Numbers &amp; Registry
-        </button>
-        <button id="nav-page-2" type="button" data-page="page2" class="page-btn px-3.5 py-2 rounded-lg text-muted hover:text-ink transition-colors">
-          2. Role Guide &amp; Feedback
-        </button>
-        <button id="nav-page-split" type="button" data-page="split" class="page-btn px-3.5 py-2 rounded-lg bg-sage text-white shadow-sm transition-colors">
-          Side-by-Side View
-        </button>
-      </nav>
-
-      <!-- Quick Register Action -->
-      <button id="jump-register-btn" type="button" class="px-3.5 py-2 rounded-lg bg-sage hover:bg-sage-dark text-white text-xs font-semibold transition-colors shadow-sm shrink-0">
-        + Register to Verify
-      </button>
+        {msg && (
+          <div role="status" className="flex flex-wrap items-center gap-2 pt-1">
+            <p className={isSos ? "w-full rounded-xl bg-white px-3 py-2 font-bold text-[#8f1220]" : "w-full text-sm text-white"}>
+              {msg}
+            </p>
+            {hits.map((h) => (
+              <button
+                key={h.name}
+                type="button"
+                onClick={() => onPickTopic(h)}
+                className="rounded-full bg-[#ffd166] px-4 py-1.5 text-sm font-bold text-[#14252f]"
+              >
+                {h.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <small className="text-white/80">
+          Simple word match on your device only. Nothing is saved or sent. In distress, call 14416 or 112.
+        </small>
+      </form>
     </div>
+  )
+}
 
-    <!-- Two-Page Switcher (Mobile) -->
-    <nav class="md:hidden border-t border-line/70 px-4 py-2 flex items-center gap-2 text-xs font-semibold bg-cream/70">
-      <button type="button" data-page="page1" class="page-btn flex-1 px-2.5 py-2 rounded-lg text-muted hover:text-ink border border-line bg-surface transition-colors">
-        1. Registry
-      </button>
-      <button type="button" data-page="page2" class="page-btn flex-1 px-2.5 py-2 rounded-lg text-muted hover:text-ink border border-line bg-surface transition-colors">
-        2. Role Guide
-      </button>
-      <button type="button" data-page="split" class="page-btn flex-1 px-2.5 py-2 rounded-lg bg-sage text-white shadow-sm transition-colors">
-        Both
-      </button>
-    </nav>
-  </header>
+export default function Demo(props: Partial<typeof HERO_SETTINGS>) {
+  const { brand, ...values } = { ...HERO_SETTINGS, ...props }
+  const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null)
+  const [quizResult, setQuizResult] = useState<null | { heading: string; who: string; therapies: string; questions: string[] }>(null)
+  const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({})
+  const [stateName, setStateName] = useState("Gujarat")
+  const [policyTab, setPolicyTab] = useState<"pub" | "pro">("pub")
+  const [newsFilter, setNewsFilter] = useState("All")
 
-  <main id="top" class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-    <div id="pages-wrapper" class="grid grid-cols-1 xl:grid-cols-2 gap-6 xl:gap-8 items-start">
+  // Quiz state
+  const [danger, setDanger] = useState("No")
+  const [checkedSyms, setCheckedSyms] = useState<string[]>([])
+  const [severity, setSeverity] = useState(0)
 
-    <!-- ========================================================= -->
-    <!-- PAGE 1: VERIFIED NUMBERS, REGISTRATION & BACKLOG          -->
-    <!-- ========================================================= -->
-    <section id="page1" class="space-y-10 min-w-0 bg-cream/30 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-3">
-      <!-- Intro Banner -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-line pb-8">
-        <div class="max-w-2xl">
-          <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-sage mb-3">
-            <span class="w-5 h-px bg-sage"></span>
-            Factual Data Repository — Not Research Data
-          </p>
-          <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-ink leading-tight mb-3">
-            Verified Mental Health Professionals in India
-          </h1>
-          <p class="text-sm sm:text-base text-muted leading-relaxed">
-            This repository maintains factual, credential-checked counts and a verified backlog of psychiatrists, clinical psychologists, counsellors, and allied mental health workers. Counts only increase after credential verification is approved.
-          </p>
+  const toggleFlip = (id: string) =>
+    setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }))
+
+  const submitQuiz = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedTopic) return
+    if (danger !== "No") {
+      setQuizResult({
+        heading: "Get help now",
+        who: "Call 112 or Tele-MANAS 14416, or go to the nearest hospital. Stay with someone you trust.",
+        therapies: "",
+        questions: [],
+      })
+      return
+    }
+    let who = selectedTopic.defaultPro
+    if (severity === 1 && who === "Psychologist or counsellor") who = "Psychologist; see a clinical psychologist if it continues"
+    if (severity === 2 && who !== "Psychiatrist") who = "Psychiatrist or clinical psychologist"
+    if (selectedTopic.name.startsWith("Memory")) who = "Psychiatrist or neurologist, with a psychologist for assessment"
+    const qs = ["What is your qualification and registration number?"]
+    if (checkedSyms.length) qs.push(`Have you worked with these: ${checkedSyms.join(", ")}?`)
+    qs.push("If this doesn't feel right, can we change the approach or can you refer me?")
+    setQuizResult({ heading: "A good place to start", who, therapies: selectedTopic.therapies, questions: qs })
+  }
+
+  const filteredNews = newsFilter === "All" ? NEWS : NEWS.filter((n) => n.tag === newsFilter)
+  const stateOpen = ["Gujarat", "Karnataka", "Himachal Pradesh"].includes(stateName)
+
+  return (
+    <div className="min-h-screen bg-[#f7faf9] text-[#14283a]">
+      {/* Liquid Intelligence Hero */}
+      <LiquidIntelligenceHero
+        {...values}
+        brand={
+          brand === "PsychClarity" ? (
+            <span className="inline-flex items-center gap-2 font-bold">
+              <PsychClarityMark />
+              <span>
+                Psych<span className="text-[#0c7a6d]">Clarity</span>
+              </span>
+            </span>
+          ) : (
+            brand
+          )
+        }
+        details="Independent public mental health information for India. Check registration across NMC, RCI, and NCAHP, explore who does what, and reach Tele-MANAS at 14416 (free, 24x7) or 112 in immediate danger."
+      />
+
+      {/* Quick Distress Strip */}
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#d6e3e1] bg-white/95 px-4 py-2.5 backdrop-blur">
+        <div className="flex flex-wrap gap-3 text-sm font-semibold">
+          <a href="#topics" className="hover:text-[#0c7a6d]">Find support</a>
+          <a href="#roles" className="hover:text-[#0c7a6d]">16 Roles</a>
+          <a href="#policy" className="hover:text-[#0c7a6d]">Policy Lab</a>
+          <a href="#news" className="hover:text-[#0c7a6d]">News</a>
+          <a href="#legal" className="hover:text-[#0c7a6d]">Legal Help</a>
         </div>
-        <div class="flex items-center gap-3 bg-surface border border-line rounded-2xl px-5 py-4 shadow-sm shrink-0">
-          <div>
-            <p class="text-[11px] uppercase tracking-wider font-semibold text-muted">Total Verified</p>
-            <p id="stat-total-verified" class="font-serif text-3xl font-semibold text-sage">0</p>
-          </div>
-          <div class="h-10 w-px bg-line"></div>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider font-semibold text-muted">Pending Review</p>
-            <p id="stat-total-pending" class="font-serif text-3xl font-semibold text-amberwarm">0</p>
-          </div>
-        </div>
+        <a
+          href="tel:14416"
+          className="rounded-full bg-[#c62f3b] px-4 py-1 text-sm font-bold text-white"
+        >
+          In distress? 14416
+        </a>
       </div>
 
-      <!-- Role Counter Cards -->
-      <div>
-        <div class="flex items-center justify-between gap-4 mb-5">
-          <h2 class="font-serif text-2xl font-medium text-ink">Counts by Verified Role</h2>
-          <span class="text-xs text-muted">Click any role card to filter the backlog below</span>
-        </div>
-        <div id="role-counters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </div>
+      <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
+        {/* Topics & Pixel Fish Tank */}
+        <section id="topics" className="flex flex-col gap-6">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight">What would you like help with?</h2>
+            <p className="mt-1 text-sm text-[#526575]">General guidance, not a diagnosis. Checklist answers stay on your device.</p>
+          </div>
 
-      <!-- Registration & Verification Form -->
-      <div id="register-section" class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6 pb-5 border-b border-line">
-          <div class="max-w-2xl">
-            <p class="text-xs font-semibold uppercase tracking-widest text-sage mb-1">For Professionals</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">Register &amp; Submit Credentials for Verification</h2>
-            <p class="text-sm text-muted leading-relaxed">
-              Submit your details below. Every entry is placed in the backlog as <strong class="text-amberwarm">Pending Verification</strong> and is added to the verified numbers once your registration/credibility is confirmed.
+          {!selectedTopic && !quizResult && (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+                {TOPICS.map((t) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    onClick={() => { setSelectedTopic(t); setCheckedSyms([]); setSeverity(0); setDanger("No"); setQuizResult(null) }}
+                    style={{ backgroundColor: t.tint }}
+                    className="min-h-24 rounded-2xl border-2 border-transparent p-4 text-left font-bold leading-snug text-[#14283a] transition hover:border-[#0c7a6d]"
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+              <PixelFishTank onPickTopic={(t) => { setSelectedTopic(t); setCheckedSyms([]); setQuizResult(null) }} />
+            </>
+          )}
+
+          {selectedTopic && !quizResult && (
+            <form onSubmit={submitQuiz} className="flex flex-col gap-4 rounded-2xl border border-[#d6e3e1] bg-white p-6">
+              <h3 className="text-xl font-bold">{selectedTopic.name}</h3>
+              <label className="flex flex-col gap-1 text-sm font-semibold">
+                Is anyone in danger now, or unable to stay safe?
+                <select value={danger} onChange={(e) => setDanger(e.target.value)} className="rounded-full border border-[#d6e3e1] px-3 py-2 font-normal">
+                  <option>No</option>
+                  <option>Yes or not sure</option>
+                </select>
+              </label>
+              <fieldset className="flex flex-col gap-2 rounded-xl border border-[#d6e3e1] p-4">
+                <legend className="px-1 text-sm font-semibold">What fits? Pick any</legend>
+                {selectedTopic.symptoms.map((sym) => (
+                  <label key={sym} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={checkedSyms.includes(sym)}
+                      onChange={() =>
+                        setCheckedSyms((prev) =>
+                          prev.includes(sym) ? prev.filter((x) => x !== sym) : [...prev, sym]
+                        )
+                      }
+                    />
+                    {sym}
+                  </label>
+                ))}
+              </fieldset>
+              <label className="flex flex-col gap-1 text-sm font-semibold">
+                How much is it affecting daily life?
+                <select value={severity} onChange={(e) => setSeverity(Number(e.target.value))} className="rounded-full border border-[#d6e3e1] px-3 py-2 font-normal">
+                  <option value={0}>A little: daily tasks are manageable</option>
+                  <option value={1}>Quite a lot: work, study or sleep are often hard</option>
+                  <option value={2}>Severely: most days I can't manage</option>
+                </select>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className="rounded-full bg-[#0c7a6d] px-5 py-2 font-bold text-white">
+                  Show my result
+                </button>
+                <button type="button" onClick={() => setSelectedTopic(null)} className="rounded-full border border-[#d6e3e1] px-5 py-2 font-semibold">
+                  Change topic
+                </button>
+              </div>
+            </form>
+          )}
+
+          {quizResult && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#0c7a6d] bg-white p-6">
+              <p className="text-sm font-semibold text-[#526575]">{quizResult.heading}</p>
+              <h3 className="text-2xl font-bold">{quizResult.who}</h3>
+              {quizResult.therapies && <p className="text-sm">Therapies you may hear about: {quizResult.therapies}.</p>}
+              {quizResult.questions.length > 0 && (
+                <ul className="list-disc pl-5 text-sm">
+                  {quizResult.questions.map((q) => <li key={q}>{q}</li>)}
+                </ul>
+              )}
+              <button
+                type="button"
+                onClick={() => { setQuizResult(null); setSelectedTopic(null) }}
+                className="self-start rounded-full bg-[#0c7a6d] px-5 py-2 text-sm font-bold text-white"
+              >
+                Start again
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* 16-Role Directory as Character Flip Cards */}
+        <section id="roles" className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">Who does what — 16 Character Cards</h2>
+              <p className="mt-1 text-sm text-[#526575]">
+                Tap or click any character card to flip it and check scope &amp; registration.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFlippedIds({})}
+              className="rounded-full border border-[#d6e3e1] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#0c7a6d]"
+            >
+              Reset all cards
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ROLES.map((item) => {
+              const isFlipped = !!flippedIds[item.id]
+              return (
+                <div
+                  key={item.id}
+                  style={{ perspective: "1000px" }}
+                  className="h-64"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleFlip(item.id)}
+                    aria-pressed={isFlipped}
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                    }}
+                    className="relative h-full w-full cursor-pointer text-left transition-transform duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0c7a6d] focus-visible:ring-offset-2 rounded-2xl"
+                  >
+                    {/* Front Face */}
+                    <div
+                      style={{ backgroundColor: item.color, backfaceVisibility: "hidden" }}
+                      className="absolute inset-0 flex flex-col items-center justify-between rounded-2xl border border-black/10 p-5 text-center shadow-sm"
+                    >
+                      <span
+                        style={{ color: item.accent, borderColor: item.accent }}
+                        className="rounded-full border bg-white/80 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                      >
+                        {item.badge}
+                      </span>
+                      <CharacterAvatar glyph={item.glyph} accent={item.accent} />
+                      <div>
+                        <h3 className="font-bold leading-tight text-[#14283a]">{item.role}</h3>
+                        <p className="mt-1 text-xs font-semibold text-[#526575]">Tap to flip</p>
+                      </div>
+                    </div>
+
+                    {/* Back Face */}
+                    <div
+                      style={{
+                        backfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                        borderColor: item.accent,
+                      }}
+                      className="absolute inset-0 flex flex-col justify-between rounded-2xl border-2 bg-white p-4 text-left shadow-sm"
+                    >
+                      <div className="flex flex-col gap-2">
+                        <h3 className="text-sm font-bold" style={{ color: item.accent }}>
+                          {item.role}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-[#14283a]">{item.summary}</p>
+                        <p className="text-xs leading-relaxed text-[#526575]">
+                          <strong className="text-[#14283a]">Helps with:</strong> {item.helpsWith}
+                        </p>
+                      </div>
+                      <div className="border-t border-[#d6e3e1] pt-2 text-xs">
+                        <span className="font-bold text-[#14283a]">Check: </span>
+                        {item.regUrl ? (
+                          <a
+                            href={item.regUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-semibold text-[#0c7a6d] underline"
+                          >
+                            {item.regulator}
+                          </a>
+                        ) : (
+                          <span className="text-[#526575]">{item.regulator}</span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-xs text-[#526575]">
+            NCAHP registration portal opened on 7 December 2026 in Gujarat, Karnataka and Himachal Pradesh only. Not finding someone there does not by itself mean they are unqualified.
+          </p>
+        </section>
+
+        {/* Policy Lab & Voices */}
+        <section id="policy" className="grid gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-3 rounded-2xl bg-[#e4f6ee] p-6">
+            <h2 className="text-2xl font-bold">Policy lab: state portal status</h2>
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+              Choose a state
+              <select
+                value={stateName}
+                onChange={(e) => setStateName(e.target.value)}
+                className="rounded-full border border-[#d6e3e1] bg-white px-3 py-2 font-normal"
+              >
+                <option>Gujarat</option>
+                <option>Karnataka</option>
+                <option>Himachal Pradesh</option>
+                <option>Maharashtra</option>
+                <option>Another state or UT</option>
+              </select>
+            </label>
+            <p className="text-sm font-medium">
+              {stateOpen
+                ? "Open: eligible psychologists and counsellors can apply on the portal."
+                : "Not open at launch. Other states are being added in phases; check the portal."}
             </p>
           </div>
-          <a href="#backlog-section" class="text-xs font-semibold text-sage hover:underline shrink-0">
-            Jump to Verified Backlog &darr;
-          </a>
-        </div>
 
-        <form id="register-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" novalidate>
-          <div>
-            <label for="reg-name" class="block text-xs font-semibold text-ink mb-1.5">Full Name *</label>
-            <input id="reg-name" type="text" required placeholder="e.g., Dr. Ananya Kulkarni" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-          </div>
-          <div>
-            <label for="reg-role" class="block text-xs font-semibold text-ink mb-1.5">Role Category *</label>
-            <select id="reg-role" required class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface">
-              <option value="">Select role...</option>
-              <option value="Psychiatrist">Psychiatrist</option>
-              <option value="Licensed Clinical Psychologist">Licensed Clinical Psychologist</option>
-              <option value="Non-Licensed Clinical Psychologist">Non-Licensed Clinical Psychologist</option>
-              <option value="Counsellor">Counsellor</option>
-              <option value="Psychiatric Social Worker">Psychiatric Social Worker</option>
-              <option value="Special Educator / Rehabilitation Professional">Special Educator / Rehabilitation Professional</option>
-              <option value="Art / Expressive Arts Therapist">Art / Expressive Arts Therapist</option>
-              <option value="Other Mental Health Worker">Other Mental Health Worker</option>
-            </select>
-          </div>
-          <div>
-            <label for="reg-specialization" class="block text-xs font-semibold text-ink mb-1.5">Field Specialization *</label>
-            <input id="reg-specialization" type="text" required placeholder="e.g., Trauma, Child &amp; Adolescent, CBT" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-          </div>
-          <div>
-            <label for="reg-council" class="block text-xs font-semibold text-ink mb-1.5">Regulatory Body / Credential *</label>
-            <input id="reg-council" type="text" required placeholder="e.g., NMC, RCI CRR No., NCAHP, MSc" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-          </div>
-          <div>
-            <label for="reg-city" class="block text-xs font-semibold text-ink mb-1.5">City / State *</label>
-            <input id="reg-city" type="text" required placeholder="e.g., Pune, Maharashtra" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-          </div>
-          <div>
-            <label for="reg-contact" class="block text-xs font-semibold text-ink mb-1.5">Verification Email / Profile Link *</label>
-            <input id="reg-contact" type="text" required placeholder="name@clinic.org or portal link" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-          </div>
-
-          <div class="sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-line">
-            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-muted max-w-xl">
-              <input id="reg-confirm" type="checkbox" required class="mt-0.5 w-4 h-4 accent-sage rounded" />
-              <span>I confirm these details are factual and agree to credential verification before being listed in the public verified count.</span>
-            </label>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold transition-colors shadow-sm shrink-0">
-              Submit for Verification
-            </button>
-          </div>
-        </form>
-
-        <div id="register-feedback" class="hidden mt-4 rounded-xl p-3.5 text-sm border"></div>
-      </div>
-
-      <!-- Verified & Pending Backlog Repository -->
-      <div id="backlog-section" class="space-y-5">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-sage mb-1">Repository Log</p>
-            <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink">Verified Professionals Backlog</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <input id="backlog-search" type="search" placeholder="Search name, city, specialization..." class="px-3.5 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:border-sage w-56" />
-            <select id="backlog-role-filter" class="px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:border-sage">
-              <option value="All">All Roles</option>
-              <option value="Psychiatrist">Psychiatrist</option>
-              <option value="Licensed Clinical Psychologist">Licensed Clinical Psychologist</option>
-              <option value="Non-Licensed Clinical Psychologist">Non-Licensed Clinical Psychologist</option>
-              <option value="Counsellor">Counsellor</option>
-              <option value="Psychiatric Social Worker">Psychiatric Social Worker</option>
-              <option value="Special Educator / Rehabilitation Professional">Special Educator / Rehabilitation Professional</option>
-              <option value="Art / Expressive Arts Therapist">Art / Expressive Arts Therapist</option>
-              <option value="Other Mental Health Worker">Other Mental Health Worker</option>
-            </select>
-            <select id="backlog-status-filter" class="px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:border-sage">
-              <option value="All">All Statuses</option>
-              <option value="Verified">Verified</option>
-              <option value="Pending">Pending Verification</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="bg-surface border border-line rounded-2xl shadow-sm overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[760px]">
-            <thead>
-              <tr class="border-b border-line bg-cream/60 text-[11px] uppercase tracking-wider text-muted">
-                <th class="p-4 font-semibold">Professional</th>
-                <th class="p-4 font-semibold">Role</th>
-                <th class="p-4 font-semibold">Specialization</th>
-                <th class="p-4 font-semibold">Credential / Body</th>
-                <th class="p-4 font-semibold">Location</th>
-                <th class="p-4 font-semibold">Status</th>
-                <th class="p-4 font-semibold text-right">Reviewer Action</th>
-              </tr>
-            </thead>
-            <tbody id="backlog-tbody" class="divide-y divide-line/70 text-sm">
-              <!-- Populated dynamically by JS -->
-            </tbody>
-          </table>
-          <p id="backlog-empty" class="hidden text-center text-sm text-muted py-10">No entries match your current filter.</p>
-        </div>
-        <p class="text-xs text-muted">
-          <strong>Local Demo Note:</strong> Changes and new registrations are saved in your browser's <code class="bg-surface border border-line px-1 py-0.5 rounded">localStorage</code> so you can test the approve/verify workflow immediately.
-        </p>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- PAGE 2: ROLE EDUCATION & FEEDBACK                         -->
-    <!-- ========================================================= -->
-    <section id="page2" class="space-y-10 min-w-0 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pl-3 xl:border-l xl:border-line">
-      <!-- Intro Banner -->
-      <div class="border-b border-line pb-8 max-w-3xl">
-        <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-sage mb-3">
-          <span class="w-5 h-px bg-sage"></span>
-          Public Education &amp; Factual Reference
-        </p>
-        <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-ink leading-tight mb-3">
-          Understanding Each Mental Health Role
-        </h1>
-        <p class="text-sm sm:text-base text-muted leading-relaxed mb-4">
-          This guide helps you connect with the right professional based on their training, legal scope, and field specialization.
-        </p>
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amberwarm-light border border-amberwarm/30 text-xs font-medium text-amberwarm">
-          Important: This platform is a <strong>factual data repository</strong>—it is <strong>not</strong> a research data study.
-        </div>
-      </div>
-
-      <!-- Role Differences & Specializations Grid -->
-      <div id="education-roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Populated dynamically by JS -->
-      </div>
-
-      <!-- Plain-Language Regulatory FAQ (Accordion) -->
-      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-        <div class="max-w-2xl">
-          <p class="text-xs font-semibold uppercase tracking-widest text-sage mb-1">Plain-Language Guide</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">Questions You Might Have</h2>
-          <p class="text-sm text-muted leading-relaxed">
-            Simple, jargon-free answers about India's regulatory bodies, why they matter, and how to verify who you are speaking with.
-          </p>
-        </div>
-
-        <div id="faq-accordion" class="divide-y divide-line/80 border-t border-b border-line/80">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </div>
-
-      <!-- Feedback Form: Effortlessness & Time Taken -->
-      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm">
-        <div class="max-w-2xl mb-6">
-          <p class="text-xs font-semibold uppercase tracking-widest text-sage mb-1">Help Us Improve</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink mb-2">Share Your Experience &amp; Feedback</h2>
-          <p class="text-sm text-muted leading-relaxed">
-            Tell us how effortless it was to use this repository and how much time and effort it took to find the relevant information you needed.
-          </p>
-        </div>
-
-        <form id="feedback-form" class="space-y-6" novalidate>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Effortless Score (1-5) -->
-            <div>
-              <label class="block text-sm font-semibold text-ink mb-2">How effortless was your experience? *</label>
-              <div id="effort-rating-group" class="flex flex-wrap gap-2">
-                <button type="button" data-rating="1" class="rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors">1 — Difficult</button>
-                <button type="button" data-rating="2" class="rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors">2</button>
-                <button type="button" data-rating="3" class="rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors">3 — Okay</button>
-                <button type="button" data-rating="4" class="rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors">4</button>
-                <button type="button" data-rating="5" class="rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors">5 — Effortless</button>
-              </div>
-              <input id="fb-rating" type="hidden" required />
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#d6e3e1] bg-white p-6">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPolicyTab("pub")}
+                className={`rounded-full px-4 py-1.5 text-sm font-bold ${policyTab === "pub" ? "bg-[#0c7a6d] text-white" : "bg-[#f1f5f4]"}`}
+              >
+                Public policy
+              </button>
+              <button
+                type="button"
+                onClick={() => setPolicyTab("pro")}
+                className={`rounded-full px-4 py-1.5 text-sm font-bold ${policyTab === "pro" ? "bg-[#0c7a6d] text-white" : "bg-[#f1f5f4]"}`}
+              >
+                Professional policy
+              </button>
             </div>
-
-            <!-- Time & Effort Taken -->
-            <div>
-              <label for="fb-time" class="block text-sm font-semibold text-ink mb-2">Time taken to find relevant data *</label>
-              <select id="fb-time" required class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface">
-                <option value="">Select time range...</option>
-                <option value="Under 1 minute">Under 1 minute (very fast)</option>
-                <option value="1 to 3 minutes">1 to 3 minutes</option>
-                <option value="3 to 5 minutes">3 to 5 minutes</option>
-                <option value="More than 5 minutes">More than 5 minutes (needed effort)</option>
-                <option value="Still couldn't find it">Still couldn't find what I needed</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Role Searched + Comment -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="fb-role" class="block text-sm font-semibold text-ink mb-2">Who are you visiting as?</label>
-              <select id="fb-role" class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface">
-                <option value="Public / Seeking Help">Public / Seeking Help</option>
-                <option value="Mental Health Professional">Mental Health Professional</option>
-                <option value="Student / Trainee">Student / Trainee</option>
-                <option value="Regulatory / Policy Viewer">Regulatory / Policy Viewer</option>
-              </select>
-            </div>
-            <div>
-              <label for="fb-note" class="block text-sm font-semibold text-ink mb-2">Where can we grow or improve?</label>
-              <input id="fb-note" type="text" placeholder="e.g., Add more state-wise filters, simpler language..." class="w-full px-3.5 py-2.5 text-sm bg-cream/40 border border-line rounded-xl focus:outline-none focus:border-sage focus:bg-surface" />
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-line">
-            <p class="text-xs text-muted">Feedback is stored locally in this repository demo to track usability and growth areas.</p>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold transition-colors shadow-sm">
-              Submit Feedback
-            </button>
-          </div>
-        </form>
-
-        <div id="feedback-msg" class="hidden mt-4 rounded-xl p-3.5 text-sm border"></div>
-
-        <!-- Recent Feedback Log -->
-        <div id="feedback-log-wrap" class="mt-8 pt-6 border-t border-line hidden">
-          <h3 class="font-serif text-lg font-medium text-ink mb-3">Recent Feedback Submitted</h3>
-          <div id="feedback-log" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </div>
-    </section>
-
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-line bg-surface mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-muted">
-      <div>
-        <p class="font-serif text-base font-medium text-ink mb-1">PsychClarity India — Factual Data Repository</p>
-        <p>This is a factual directory and public education tool, not research data or emergency medical advice.</p>
-      </div>
-      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage-light border border-sage/25 text-sage-dark">
-        Urgent support? Call India’s 24/7 Tele-MANAS helpline: <strong>14416</strong> / <strong>1800-891-4416</strong>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Application Logic -->
-  <script>
-    (function () {
-      'use strict';
-
-      const STORAGE_ENTRIES_KEY = 'psychclarity_repo_entries_v2';
-      const STORAGE_FEEDBACK_KEY = 'psychclarity_repo_feedback_v2';
-
-      const ROLE_INFO = [
-        {
-          key: 'Psychiatrist',
-          shortTitle: 'Psychiatrists',
-          prescribes: true,
-          whenToSee: 'You may need medication, a medical diagnosis, or support for severe mood, sleep, or thought changes.',
-          qualification: 'MBBS + MD / DNB Psychiatry',
-          body: 'NMC / State Medical Council',
-          specializations: ['Severe mental illness', 'Medication management', 'Medical diagnosis', 'Addiction & neuropsychiatry'],
-          summary: 'Medical doctors who diagnose mental health conditions, rule out physical causes, and prescribe psychiatric medication.'
-        },
-        {
-          key: 'Licensed Clinical Psychologist',
-          shortTitle: 'Licensed Clinical Psychologists',
-          prescribes: false,
-          whenToSee: 'You need formal psychological testing (IQ, ADHD, personality, clinical diagnosis) or structured therapy for trauma, OCD, or depression.',
-          qualification: 'MPhil / PsyD / Professional Diploma (RCI-approved)',
-          body: 'RCI (CRR Registered)',
-          specializations: ['Clinical diagnosis & testing', 'Psychotherapy (CBT, DBT, ACT)', 'Neuropsychology', 'Rehabilitation'],
-          summary: 'Registered clinical specialists qualified to conduct formal psychological assessments and structured therapy without prescribing medicine.'
-        },
-        {
-          key: 'Non-Licensed Clinical Psychologist',
-          shortTitle: 'Non-Licensed Clinical Psychologists',
-          prescribes: false,
-          whenToSee: 'You want regular talk therapy for stress, anxiety, or emotional overwhelm and do not need a formal diagnostic report.',
-          qualification: "Master's in Clinical Psychology (pre-RCI / non-RCI)",
-          body: 'NCAHP Category 7 / State Council (or awaiting)',
-          specializations: ['Talk therapy', 'Stress & anxiety support', 'Mood & emotional care', 'Psychoeducation'],
-          summary: 'Professionals trained in clinical psychology theory and therapy who do not currently hold an RCI clinical licence for formal diagnostic certification.'
-        },
-        {
-          key: 'Counsellor',
-          shortTitle: 'Counsellors',
-          prescribes: false,
-          whenToSee: 'You are dealing with everyday stress, relationship conflict, grief, career decisions, or life transitions.',
-          qualification: "Master's / PG Diploma in Counselling Psychology",
-          body: 'NCAHP / State Council / Institutional body',
-          specializations: ['Relationship & family', 'Grief & life transitions', 'Career & academic guidance', 'Workplace wellbeing'],
-          summary: 'Supportive practitioners who help individuals navigate everyday stress, relationships, grief, and personal growth.'
-        },
-        {
-          key: 'Psychiatric Social Worker',
-          shortTitle: 'Psychiatric Social Workers',
-          prescribes: false,
-          whenToSee: 'A family member needs home/caregiver support, hospital-to-home rehabilitation, or help navigating welfare rights.',
-          qualification: 'MPhil in Psychiatric Social Work (PSW) / MSW (Medical & Psychiatric)',
-          body: 'Hospital / Institutional Body / State Social Work track',
-          specializations: ['Family & caregiver intervention', 'Community rehabilitation', 'Social welfare & disability rights', 'Discharge & follow-up care'],
-          summary: 'Allied specialists who work with families, hospitals, and communities to address social stressors, rehabilitation, and access to care.'
-        },
-        {
-          key: 'Special Educator / Rehabilitation Professional',
-          shortTitle: 'Special Educators & Rehab',
-          prescribes: false,
-          whenToSee: 'A child or adult has autism, ADHD, dyslexia, or another learning difference and needs a tailored study or skill plan.',
-          qualification: 'RCI-approved B.Ed / M.Ed Special Education / Diploma in Rehab',
-          body: 'RCI (CRR Registered for approved courses)',
-          specializations: ['Autism & ADHD learning plans', 'Specific Learning Disabilities (SLD)', 'IEP design', 'Developmental support'],
-          summary: 'Professionals trained to support children and adults with neurodevelopmental or learning disabilities through structured education plans.'
-        },
-        {
-          key: 'Art / Expressive Arts Therapist',
-          shortTitle: 'Expressive Arts Therapists',
-          prescribes: false,
-          whenToSee: 'Putting feelings into words feels hard, and you or your child prefer healing through art, music, drama, or movement.',
-          qualification: "Master's / PG Diploma in Art, Music, Drama, or Movement Therapy",
-          body: 'Institutional / International Certification (Supervised)',
-          specializations: ['Trauma & non-verbal processing', 'Child & adolescent expression', 'Emotional regulation', 'Group workshops'],
-          summary: 'Allied therapists who use creative mediums such as visual art, music, drama, or movement to help people explore emotions.'
-        },
-        {
-          key: 'Other Mental Health Worker',
-          shortTitle: 'Other Mental Health Workers',
-          prescribes: false,
-          whenToSee: 'You are looking for early emotional support, school-level check-ins, or someone to guide you to the right specialist.',
-          qualification: 'School Counsellor, Peer Support Specialist, Supervised Trainee',
-          body: 'Relevant Council / Supervised Clinic',
-          specializations: ['Community mental health', 'Crisis & helpline support', 'Mental health awareness', 'Care coordination'],
-          summary: 'Allied workers and supervised trainees who bridge awareness, early screening, and community-level emotional support.'
-        }
-      ];
-
-      const FAQ_ITEMS = [
-        {
-          q: 'Why do we even need regulatory bodies in mental health?',
-          a: 'Think of a regulatory body like a safety seal. Because mental health care involves vulnerable feelings, trauma, and sometimes medication, these bodies check that a professional actually completed the right training, follows ethical rules (like keeping your sessions private), and can be held accountable if anything goes wrong.'
-        },
-        {
-          q: 'What is the simple difference between NMC, RCI, and NCAHP?',
-          a: '• NMC (National Medical Commission): Regulates medical doctors—this includes Psychiatrists who can prescribe medicine.\n• RCI (Rehabilitation Council of India): Registers Licensed Clinical Psychologists and Special Educators who can do formal clinical testing and disability/rehab work.\n• NCAHP (National Commission for Allied and Healthcare Professions): Covers allied mental health roles like non-RCI psychologists and counsellors as state councils roll out registration.'
-        },
-        {
-          q: 'Does a good counsellor or therapist always need an RCI licence?',
-          a: 'No. An RCI licence is legally required only for calling yourself a Clinical Psychologist doing formal diagnosis/rehabilitation (or a Special Educator in RCI-covered roles). Many qualified counsellors, non-licensed psychologists, and expressive arts therapists have legitimate Master’s degrees and help people every day—they simply have a different scope of practice and do not issue medical/clinical diagnostic certificates.'
-        },
-        {
-          q: 'How can I double-check if someone is really registered?',
-          a: 'Politely ask for their registration number and the body that issued it—this is completely normal. For a Psychiatrist, you can check the NMC / State Medical Council register. For a Licensed Clinical Psychologist or Special Educator, ask for their RCI CRR number and look it up on the official RCI website (rehabcouncil.nic.in). For counsellors or trainees, ask about their degree, university, and whether they work under a supervisor.'
-        },
-        {
-          q: 'What is the difference between a Psychiatric Social Worker and a Psychologist?',
-          a: 'A Psychologist usually works one-on-one with your thoughts, emotions, and behaviour inside the therapy room. A Psychiatric Social Worker looks at the world around you—helping families understand a condition, coordinating hospital-to-home care, connecting people to community support, and guiding families on disability or welfare rights.'
-        }
-      ];
-
-      const SEED_ENTRIES = [
-        { id: 1, name: 'Dr. Rohan Deshmukh', role: 'Psychiatrist', specialization: 'Adult Psychiatry & Mood Disorders', council: 'NMC / MMC Verified', city: 'Pune, Maharashtra', contact: 'verified-registry', status: 'Verified', date: '18 Dec 2026' },
-        { id: 2, name: 'Dr. Meera Iyer', role: 'Psychiatrist', specialization: 'Child & Adolescent Psychiatry', council: 'NMC / KMC Verified', city: 'Bengaluru, Karnataka', contact: 'verified-registry', status: 'Verified', date: '19 Dec 2026' },
-        { id: 3, name: 'Ananya Kulkarni', role: 'Licensed Clinical Psychologist', specialization: 'CBT & Trauma Assessment', council: 'RCI CRR Verified', city: 'Pune, Maharashtra', contact: 'verified-registry', status: 'Verified', date: '20 Dec 2026' },
-        { id: 4, name: 'Siddharth Nair', role: 'Licensed Clinical Psychologist', specialization: 'Neuropsychological Testing', council: 'RCI CRR Verified', city: 'Kochi, Kerala', contact: 'verified-registry', status: 'Verified', date: '21 Dec 2026' },
-        { id: 5, name: 'Priya Menon', role: 'Non-Licensed Clinical Psychologist', specialization: 'Anxiety & Emotional Regulation', council: 'MSc Clinical (NCAHP track)', city: 'Mumbai, Maharashtra', contact: 'verified-registry', status: 'Verified', date: '22 Dec 2026' },
-        { id: 6, name: 'Kabir Sharma', role: 'Counsellor', specialization: 'Career & Workplace Stress', council: 'PG Diploma Counselling', city: 'New Delhi', contact: 'verified-registry', status: 'Verified', date: '23 Dec 2026' },
-        { id: 7, name: 'Neha Verma', role: 'Psychiatric Social Worker', specialization: 'Family Intervention & Rehab', council: 'MPhil PSW', city: 'Jaipur, Rajasthan', contact: 'verified-registry', status: 'Verified', date: '24 Dec 2026' },
-        { id: 8, name: 'Aarav Joshi', role: 'Counsellor', specialization: 'Relationship & Family Support', council: 'Applied — awaiting review', city: 'Ahmedabad, Gujarat', contact: 'aarav@example.org', status: 'Pending', date: '25 Dec 2026' },
-        { id: 9, name: 'Ritu Deshpande', role: 'Special Educator / Rehabilitation Professional', specialization: 'SLD & Autism IEP Support', council: 'RCI CRR Verified', city: 'Nagpur, Maharashtra', contact: 'verified-registry', status: 'Verified', date: '25 Dec 2026' },
-        { id: 10, name: 'Tara Sen', role: 'Art / Expressive Arts Therapist', specialization: 'Trauma & Child Art Therapy', council: 'PG Diploma Expressive Arts', city: 'Kolkata, West Bengal', contact: 'verified-registry', status: 'Verified', date: '25 Dec 2026' }
-      ];
-
-      function loadEntries() {
-        try {
-          const raw = localStorage.getItem(STORAGE_ENTRIES_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return SEED_ENTRIES.slice();
-      }
-
-      function saveEntries(list) {
-        try { localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(list)); } catch (e) {}
-      }
-
-      function loadFeedback() {
-        try {
-          const raw = localStorage.getItem(STORAGE_FEEDBACK_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return [];
-      }
-
-      function saveFeedback(list) {
-        try { localStorage.setItem(STORAGE_FEEDBACK_KEY, JSON.stringify(list)); } catch (e) {}
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      let entries = loadEntries();
-      let feedbacks = loadFeedback();
-      let selectedRating = '';
-
-      // DOM Elements
-      const page1El = document.getElementById('page1');
-      const page2El = document.getElementById('page2');
-      const pagesWrapper = document.getElementById('pages-wrapper');
-      const pageBtns = document.querySelectorAll('.page-btn');
-      const jumpRegisterBtn = document.getElementById('jump-register-btn');
-      const roleCountersGrid = document.getElementById('role-counters-grid');
-      const statTotalVerified = document.getElementById('stat-total-verified');
-      const statTotalPending = document.getElementById('stat-total-pending');
-      const backlogTbody = document.getElementById('backlog-tbody');
-      const backlogEmpty = document.getElementById('backlog-empty');
-      const backlogSearch = document.getElementById('backlog-search');
-      const backlogRoleFilter = document.getElementById('backlog-role-filter');
-      const backlogStatusFilter = document.getElementById('backlog-status-filter');
-      const registerForm = document.getElementById('register-form');
-      const registerFeedback = document.getElementById('register-feedback');
-      const educationRolesGrid = document.getElementById('education-roles-grid');
-      const faqAccordion = document.getElementById('faq-accordion');
-      const feedbackForm = document.getElementById('feedback-form');
-      const feedbackMsg = document.getElementById('feedback-msg');
-      const feedbackLogWrap = document.getElementById('feedback-log-wrap');
-      const feedbackLog = document.getElementById('feedback-log');
-      const ratingBtns = document.querySelectorAll('.rating-btn');
-      const fbRatingInput = document.getElementById('fb-rating');
-
-      // Page Switcher
-      function switchPage(target) {
-        const isSplit = target === 'split';
-        const isPage1 = target === 'page1';
-        const isPage2 = target === 'page2';
-
-        page1El.classList.toggle('hidden', isPage2);
-        page2El.classList.toggle('hidden', isPage1);
-
-        if (isSplit) {
-          pagesWrapper.className = 'grid grid-cols-1 xl:grid-cols-2 gap-6 xl:gap-8 items-start';
-          page1El.classList.add('xl:max-h-[calc(100vh-7rem)]', 'xl:overflow-y-auto', 'xl:pr-3');
-          page2El.classList.add('xl:max-h-[calc(100vh-7rem)]', 'xl:overflow-y-auto', 'xl:pl-3', 'xl:border-l', 'xl:border-line');
-        } else {
-          pagesWrapper.className = 'grid grid-cols-1 gap-8 items-start max-w-6xl mx-auto';
-          page1El.classList.remove('xl:max-h-[calc(100vh-7rem)]', 'xl:overflow-y-auto', 'xl:pr-3');
-          page2El.classList.remove('xl:max-h-[calc(100vh-7rem)]', 'xl:overflow-y-auto', 'xl:pl-3', 'xl:border-l', 'xl:border-line');
-        }
-
-        pageBtns.forEach((btn) => {
-          const active = btn.dataset.page === target;
-          btn.className = btn.closest('.md\\:hidden')
-            ? (active
-                ? 'page-btn flex-1 px-2.5 py-2 rounded-lg bg-sage text-white shadow-sm transition-colors'
-                : 'page-btn flex-1 px-2.5 py-2 rounded-lg text-muted hover:text-ink border border-line bg-surface transition-colors')
-            : (active
-                ? 'page-btn px-3.5 py-2 rounded-lg bg-sage text-white shadow-sm transition-colors'
-                : 'page-btn px-3.5 py-2 rounded-lg text-muted hover:text-ink transition-colors');
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      pageBtns.forEach((btn) => {
-        btn.addEventListener('click', () => switchPage(btn.dataset.page));
-      });
-
-      jumpRegisterBtn.addEventListener('click', () => {
-        if (page1El.classList.contains('hidden')) switchPage('split');
-        setTimeout(() => {
-          document.getElementById('register-section').scrollIntoView({ behavior: 'smooth' });
-        }, 80);
-      });
-
-      // Render Page 1 Counters
-      function renderCounters() {
-        const verifiedCount = entries.filter(e => e.status === 'Verified').length;
-        const pendingCount = entries.filter(e => e.status === 'Pending').length;
-        statTotalVerified.textContent = verifiedCount;
-        statTotalPending.textContent = pendingCount;
-
-        roleCountersGrid.innerHTML = ROLE_INFO.map((info) => {
-          const vCount = entries.filter(e => e.role === info.key && e.status === 'Verified').length;
-          const pCount = entries.filter(e => e.role === info.key && e.status === 'Pending').length;
-          const isSelected = backlogRoleFilter.value === info.key;
-          return `
-            <button type="button" data-filter-role="${escapeHtml(info.key)}" class="role-card-filter text-left bg-surface border ${isSelected ? 'border-sage ring-2 ring-sage/20' : 'border-line hover:border-sage/60'} rounded-2xl p-5 shadow-sm transition-all flex flex-col justify-between gap-3">
-              <p class="text-xs font-semibold text-muted leading-snug">${escapeHtml(info.shortTitle)}</p>
-              <div class="flex items-end justify-between gap-2">
-                <span class="font-serif text-4xl font-semibold text-sage tabular-nums leading-none">${vCount}</span>
-                ${pCount > 0 ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amberwarm-light text-amberwarm border border-amberwarm/30">${pCount} pending</span>` : `<span class="text-[11px] text-muted">verified</span>`}
-              </div>
-            </button>
-          `;
-        }).join('');
-
-        document.querySelectorAll('.role-card-filter').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const r = btn.dataset.filterRole;
-            backlogRoleFilter.value = backlogRoleFilter.value === r ? 'All' : r;
-            renderCounters();
-            renderBacklog();
-            document.getElementById('backlog-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        });
-      }
-
-      // Render Page 1 Backlog Table
-      function renderBacklog() {
-        const q = backlogSearch.value.trim().toLowerCase();
-        const roleF = backlogRoleFilter.value;
-        const statusF = backlogStatusFilter.value;
-
-        const filtered = entries.filter((item) => {
-          const matchRole = roleF === 'All' || item.role === roleF;
-          const matchStatus = statusF === 'All' || item.status === statusF;
-          const matchText =
-            !q ||
-            item.name.toLowerCase().includes(q) ||
-            item.specialization.toLowerCase().includes(q) ||
-            item.city.toLowerCase().includes(q) ||
-            item.council.toLowerCase().includes(q);
-          return matchRole && matchStatus && matchText;
-        });
-
-        if (filtered.length === 0) {
-          backlogTbody.innerHTML = '';
-          backlogEmpty.classList.remove('hidden');
-          return;
-        }
-        backlogEmpty.classList.add('hidden');
-
-        backlogTbody.innerHTML = filtered.map((item) => {
-          const isVerified = item.status === 'Verified';
-          const statusBadge = isVerified
-            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-light text-sage-dark border border-sage/25">Verified</span>'
-            : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amberwarm-light text-amberwarm border border-amberwarm/30">Pending</span>';
-
-          const actionBtn = isVerified
-            ? `<button type="button" data-toggle-id="${item.id}" class="text-xs font-medium text-muted hover:text-ink underline">Mark Pending</button>`
-            : `<button type="button" data-toggle-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-sage hover:bg-sage-dark text-white text-xs font-semibold transition-colors">Approve &amp; Verify</button>`;
-
-          return `
-            <tr class="hover:bg-cream/40 transition-colors">
-              <td class="p-4">
-                <p class="font-medium text-ink">${escapeHtml(item.name)}</p>
-                <p class="text-[11px] text-muted">Added ${escapeHtml(item.date)}</p>
-              </td>
-              <td class="p-4 text-xs font-medium text-ink">${escapeHtml(item.role)}</td>
-              <td class="p-4 text-xs text-muted">${escapeHtml(item.specialization)}</td>
-              <td class="p-4 text-xs text-muted">${escapeHtml(item.council)}</td>
-              <td class="p-4 text-xs text-muted">${escapeHtml(item.city)}</td>
-              <td class="p-4">${statusBadge}</td>
-              <td class="p-4 text-right whitespace-nowrap">${actionBtn}</td>
-            </tr>
-          `;
-        }).join('');
-
-        document.querySelectorAll('[data-toggle-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = Number(btn.dataset.toggleId);
-            entries = entries.map((e) =>
-              e.id === id ? { ...e, status: e.status === 'Verified' ? 'Pending' : 'Verified' } : e
-            );
-            saveEntries(entries);
-            renderCounters();
-            renderBacklog();
-          });
-        });
-      }
-
-      // Registration Submit Handler
-      registerForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('reg-name').value.trim();
-        const role = document.getElementById('reg-role').value;
-        const specialization = document.getElementById('reg-specialization').value.trim();
-        const council = document.getElementById('reg-council').value.trim();
-        const city = document.getElementById('reg-city').value.trim();
-        const contact = document.getElementById('reg-contact').value.trim();
-        const confirm = document.getElementById('reg-confirm').checked;
-
-        if (!name || !role || !specialization || !council || !city || !contact || !confirm) {
-          registerFeedback.className = 'mt-4 rounded-xl p-3.5 text-sm border bg-amberwarm-light border-amberwarm/30 text-amberwarm';
-          registerFeedback.textContent = 'Please fill out all required fields and tick the confirmation checkbox.';
-          registerFeedback.classList.remove('hidden');
-          return;
-        }
-
-        const newEntry = {
-          id: Date.now(),
-          name,
-          role,
-          specialization,
-          council,
-          city,
-          contact,
-          status: 'Pending',
-          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-        };
-
-        entries.unshift(newEntry);
-        saveEntries(entries);
-        registerForm.reset();
-        renderCounters();
-        renderBacklog();
-
-        registerFeedback.className = 'mt-4 rounded-xl p-3.5 text-sm border bg-sage-light border-sage/30 text-sage-dark';
-        registerFeedback.textContent = `Submitted "${name}" to the backlog as Pending Verification. Approve it in the table below once credentials are confirmed to update the verified count.`;
-        registerFeedback.classList.remove('hidden');
-      });
-
-      backlogSearch.addEventListener('input', renderBacklog);
-      backlogRoleFilter.addEventListener('change', () => { renderCounters(); renderBacklog(); });
-      backlogStatusFilter.addEventListener('change', renderBacklog);
-
-      // Render Page 2 Education Grid
-      function renderEducation() {
-        educationRolesGrid.innerHTML = ROLE_INFO.map((info) => `
-          <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${info.prescribes ? 'bg-amberwarm-light text-amberwarm border-amberwarm/30' : 'bg-sage-light text-sage-dark border-sage/25'}">
-                  ${info.prescribes ? 'Can prescribe medicine' : 'No medicine'}
-                </span>
-              </div>
-              <h2 class="font-serif text-xl font-medium text-ink mb-1">${escapeHtml(info.key)}</h2>
-              <p class="text-xs font-medium text-muted mb-3">${escapeHtml(info.qualification)}</p>
-              <p class="text-sm text-ink leading-relaxed mb-3">${escapeHtml(info.summary)}</p>
-              <p class="text-xs leading-relaxed bg-sage-light/60 border border-sage/20 text-sage-dark rounded-xl p-3 mb-4">
-                <strong>When to see them:</strong> ${escapeHtml(info.whenToSee)}
-              </p>
-              <div>
-                <p class="text-[11px] uppercase tracking-wider font-semibold text-sage mb-2">Common Specializations</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${info.specializations.map(s => `<span class="px-2.5 py-1 rounded-lg bg-cream border border-line text-xs text-ink">${escapeHtml(s)}</span>`).join('')}
+            <div className="flex flex-col gap-3">
+              {POLICIES[policyTab].map((p) => (
+                <div key={p.name} className="rounded-xl border border-[#d6e3e1] p-3 text-sm">
+                  <div className="font-bold">{p.name}</div>
+                  <p className="mt-1"><span className="font-semibold">Pro:</span> {p.pro}</p>
+                  <p><span className="font-semibold">Con:</span> {p.con}</p>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-[#0c7a6d] underline">
+                    Source
+                  </a>
                 </div>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-line/70 text-xs text-muted">
-              <strong class="text-ink">Regulatory / Verification Body:</strong> ${escapeHtml(info.body)}
-            </div>
-          </article>
-        `).join('');
-      }
-
-      // Render Page 2 Plain-Language FAQ Accordion
-      function renderFaq() {
-        if (!faqAccordion) return;
-        faqAccordion.innerHTML = FAQ_ITEMS.map((item, idx) => `
-          <div class="py-4">
-            <button type="button" data-faq-idx="${idx}" aria-expanded="${idx === 0 ? 'true' : 'false'}" class="faq-toggle w-full flex items-center justify-between gap-4 text-left group">
-              <span class="font-medium text-sm sm:text-base text-ink group-hover:text-sage transition-colors">${escapeHtml(item.q)}</span>
-              <span class="faq-icon text-sage font-semibold text-lg shrink-0 leading-none">${idx === 0 ? '&minus;' : '+'}</span>
-            </button>
-            <div data-faq-panel="${idx}" class="mt-2.5 text-sm text-muted leading-relaxed whitespace-pre-line ${idx === 0 ? '' : 'hidden'}">
-              ${escapeHtml(item.a)}
+              ))}
             </div>
           </div>
-        `).join('');
+        </section>
 
-        faqAccordion.querySelectorAll('.faq-toggle').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const idx = btn.dataset.faqIdx;
-            const panel = faqAccordion.querySelector(`[data-faq-panel="${idx}"]`);
-            const icon = btn.querySelector('.faq-icon');
-            const isOpen = !panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', isOpen);
-            btn.setAttribute('aria-expanded', String(!isOpen));
-            icon.innerHTML = isOpen ? '+' : '&minus;';
-          });
-        });
-      }
-
-      // Rating Buttons
-      ratingBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedRating = btn.dataset.rating;
-          fbRatingInput.value = selectedRating;
-          ratingBtns.forEach((b) => {
-            const active = b.dataset.rating === selectedRating;
-            b.className = active
-              ? 'rating-btn px-3.5 py-2 rounded-xl border border-sage bg-sage text-white text-xs font-semibold transition-colors'
-              : 'rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors';
-          });
-        });
-      });
-
-      function renderFeedbackLog() {
-        if (feedbacks.length === 0) {
-          feedbackLogWrap.classList.add('hidden');
-          return;
-        }
-        feedbackLogWrap.classList.remove('hidden');
-        feedbackLog.innerHTML = feedbacks.slice(0, 6).map((f) => `
-          <div class="rounded-xl bg-cream/60 border border-line p-4 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-ink">${escapeHtml(f.visitorRole)}</span>
-              <span class="text-sage font-semibold">Ease: ${escapeHtml(f.rating)}/5 &middot; ${escapeHtml(f.timeTaken)}</span>
-            </div>
-            ${f.note ? `<p class="text-muted">"${escapeHtml(f.note)}"</p>` : ''}
-            <p class="text-[10px] text-muted">${escapeHtml(f.date)}</p>
+        {/* News Tracker */}
+        <section id="news" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-3xl font-bold tracking-tight">News and updates</h2>
+            <select
+              value={newsFilter}
+              onChange={(e) => setNewsFilter(e.target.value)}
+              className="rounded-full border border-[#d6e3e1] bg-white px-4 py-1.5 text-sm"
+            >
+              <option>All</option>
+              <option>Court order</option>
+              <option>Draft</option>
+              <option>Notified</option>
+              <option>Live</option>
+              <option>Upcoming</option>
+            </select>
           </div>
-        `).join('');
-      }
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {filteredNews.map((n) => (
+              <article key={n.title} className="flex flex-col gap-2 rounded-2xl border border-[#d6e3e1] bg-white p-5">
+                <span className="self-start rounded border border-[#0c7a6d] px-2 py-0.5 text-xs font-bold text-[#0c7a6d]">
+                  {n.tag}
+                </span>
+                <h3 className="font-bold leading-snug">{n.title}</h3>
+                <p className="text-sm text-[#526575]">{n.body}</p>
+                <p className="text-xs"><strong>For you:</strong> {n.note}</p>
+                <a href={n.url} target="_blank" rel="noopener noreferrer" className="mt-auto text-xs font-semibold text-[#0c7a6d] underline">
+                  {n.src}
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      feedbackForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const timeTaken = document.getElementById('fb-time').value;
-        const visitorRole = document.getElementById('fb-role').value;
-        const note = document.getElementById('fb-note').value.trim();
+        {/* Legal Help */}
+        <section id="legal" className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-[#d6e3e1] bg-white p-5">
+            <h3 className="text-lg font-bold">Free legal aid</h3>
+            <p className="mt-1 text-sm">
+              Under the Mental Healthcare Act, 2017 (section 27), a person with mental illness is entitled to free legal services. Call NALSA at <strong>15100</strong> or visit your District Legal Services Authority.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#d6e3e1] bg-white p-5">
+            <h3 className="text-lg font-bold">Urgent numbers</h3>
+            <ul className="mt-1 grid grid-cols-2 gap-1 text-sm">
+              <li>Emergency: <strong>112</strong></li>
+              <li>Mental health: <strong>14416</strong></li>
+              <li>Women: <strong>181 / 14490</strong></li>
+              <li>Child: <strong>1098</strong></li>
+              <li>Cyber crime: <strong>1930</strong></li>
+              <li>Consumer: <strong>1915</strong></li>
+            </ul>
+          </div>
+        </section>
+      </main>
 
-        if (!selectedRating || !timeTaken) {
-          feedbackMsg.className = 'mt-4 rounded-xl p-3.5 text-sm border bg-amberwarm-light border-amberwarm/30 text-amberwarm';
-          feedbackMsg.textContent = 'Please select an effortless rating (1–5) and the time taken to find relevant data.';
-          feedbackMsg.classList.remove('hidden');
-          return;
-        }
-
-        feedbacks.unshift({
-          rating: selectedRating,
-          timeTaken,
-          visitorRole,
-          note,
-          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-        });
-        saveFeedback(feedbacks);
-        feedbackForm.reset();
-        selectedRating = '';
-        fbRatingInput.value = '';
-        ratingBtns.forEach(b => {
-          b.className = 'rating-btn px-3.5 py-2 rounded-xl border border-line bg-cream/40 text-xs font-semibold hover:border-sage transition-colors';
-        });
-
-        feedbackMsg.className = 'mt-4 rounded-xl p-3.5 text-sm border bg-sage-light border-sage/30 text-sage-dark';
-        feedbackMsg.textContent = 'Thank you for your feedback! It has been saved to help us improve clarity and reduce search effort.';
-        feedbackMsg.classList.remove('hidden');
-        renderFeedbackLog();
-      });
-
-      // Boot
-      renderCounters();
-      renderBacklog();
-      renderEducation();
-      renderFaq();
-      renderFeedbackLog();
-    })();
-  </script>
-</body>
-</html>
+      <footer className="bg-[#10222c] px-4 py-6 text-center text-sm text-[#e9f4f3]">
+        Need help now? Tele-MANAS 14416 (free, 24x7). In immediate danger, call 112.
+        <br />
+        <small className="text-white/70">PsychClarity is independent public information, not a government site. Sources reviewed 28 December 2026.</small>
+      </footer>
+    </div>
+  )
+}
