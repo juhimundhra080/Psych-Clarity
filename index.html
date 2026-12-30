@@ -1,774 +1,1110 @@
-"use client"
-
-import { useEffect, useId, useRef, useState } from "react"
-import { LiquidIntelligenceHero } from "@/components/ui/liquid-intelligence-hero"
-
-function PsychClarityMark() {
-  const prefix = useId().replace(/:/g, "")
-  return (
-    <svg aria-hidden="true" viewBox="0 0 780 560" className="h-7 w-auto">
-      <defs>
-        <linearGradient id={prefix + "teal"} x1="0" y1="1" x2=".86" y2=".04">
-          <stop stopColor="#08433d" />
-          <stop offset="1" stopColor="#0c7a6d" />
-        </linearGradient>
-        <linearGradient id={prefix + "mint"} x1="0" y1="0" x2=".78" y2=".92">
-          <stop stopColor="#0c7a6d" />
-          <stop offset=".62" stopColor="#108d7c" />
-          <stop offset="1" stopColor="#57d3c1" />
-        </linearGradient>
-        <linearGradient id={prefix + "flow"} x1="0" y1=".7" x2="1" y2=".49">
-          <stop stopColor="#08202b" />
-          <stop offset=".63" stopColor="#108d7c" />
-          <stop offset="1" stopColor="#9ee8dc" />
-        </linearGradient>
-      </defs>
-      <circle cx="215" cy="375" r="110" fill={"url(#" + prefix + "teal)"} />
-      <circle cx="565" cy="375" r="110" fill={"url(#" + prefix + "flow)"} />
-      <circle cx="390" cy="175" r="120" fill={"url(#" + prefix + "mint)"} />
-      <circle
-        cx="390"
-        cy="290"
-        r="195"
-        fill="none"
-        stroke="#9ee8dc"
-        strokeWidth="22"
-        strokeDasharray="36 44"
-        opacity="0.7"
-      />
-    </svg>
-  )
-}
-
-const HERO_SETTINGS = {
-  brand: "PsychClarity",
-  title: "Understanding",
-  emphasis: "Mental Health",
-  description:
-    "Find the right kind of support, check who you trust, and connect people, professionals, and regulators in India.",
-  speed: 1,
-  liquidLettering: true,
-  showFinishes: true,
-}
-
-type Topic = {
-  name: string
-  defaultPro: string
-  symptoms: string[]
-  therapies: string
-  tint: string
-}
-
-const TOPICS: Topic[] = [
-  { name: "Stress and anxiety", defaultPro: "Psychologist or counsellor", symptoms: ["Constant worry", "Panic feelings", "Exam or work pressure", "Trouble sleeping"], therapies: "CBT, REBT, ACT, mindfulness-based work", tint: "#ffe0ec" },
-  { name: "Low mood or grief", defaultPro: "Psychologist or counsellor", symptoms: ["Loss of someone", "Little interest in things", "Feeling lonely", "Low energy"], therapies: "CBT, interpersonal therapy, grief work", tint: "#dff1ff" },
-  { name: "Relationship or family", defaultPro: "Psychologist or counsellor", symptoms: ["Couple conflict", "Family conflict", "Separation", "Parenting"], therapies: "Couple therapy, family therapy", tint: "#e3f8d8" },
-  { name: "Trauma", defaultPro: "Clinical psychologist", symptoms: ["A distressing event", "Flashbacks or nightmares", "Avoiding reminders"], therapies: "Trauma-focused CBT, EMDR", tint: "#fff0c2" },
-  { name: "Child or teenager (for parents)", defaultPro: "Clinical psychologist", symptoms: ["Learning or attention", "Behaviour", "Development delay", "Emotional worries"], therapies: "Play therapy, behaviour therapy, parent training", tint: "#ece3ff" },
-  { name: "Addiction", defaultPro: "Psychiatrist", symptoms: ["Alcohol", "Tobacco", "Other substances", "Gaming, betting or screens"], therapies: "Motivational interviewing, CBT, medical de-addiction care", tint: "#ffe0ec" },
-  { name: "Memory or older adults", defaultPro: "Psychiatrist", symptoms: ["Forgetting recent things", "Confusion", "Change in behaviour", "Caregiver stress"], therapies: "Medical check, memory assessment, caregiver support", tint: "#dff1ff" },
-  { name: "Unusual experiences or very high energy", defaultPro: "Psychiatrist", symptoms: ["Seeing or hearing things others don't", "Very little sleep with high energy", "Strong fears others don't share"], therapies: "Psychiatric care first, therapy alongside", tint: "#e3f8d8" },
-  { name: "I'm not sure", defaultPro: "Psychologist or counsellor", symptoms: ["Something feels off", "Someone suggested I get help", "I want an assessment"], therapies: "Decide together after a first session", tint: "#fff0c2" },
-]
-
-type RoleCard = {
-  id: string
-  role: string
-  badge: string
-  color: string
-  accent: string
-  summary: string
-  helpsWith: string
-  regulator: string
-  regUrl: string
-  glyph: "doctor" | "mind" | "heart" | "book" | "people" | "art" | "pulse" | "shield"
-}
-
-const ROLES: RoleCard[] = [
-  { id: "psychiatrist", role: "Psychiatrist", badge: "Can Prescribe", color: "#d5f3ee", accent: "#0c7a6d", summary: "Medical doctor specialised in mental health.", helpsWith: "Diagnosis, medicines, hospital care, and some therapy.", regulator: "National Medical Commission (NMC)", regUrl: "https://nmc.org.in/information-desk/indian-medical-register", glyph: "doctor" },
-  { id: "clinical-psych", role: "Clinical psychologist", badge: "RCI Registered", color: "#e9e2ff", accent: "#5b2fd6", summary: "Psychologist with RCI-recognised clinical training. Includes Associate level.", helpsWith: "Assessment, diagnosis support, and therapy. No medicines.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "mind" },
-  { id: "rehab-psych", role: "Rehabilitation psychologist", badge: "RCI Registered", color: "#dff1ff", accent: "#1d5fa7", summary: "Works with disability and recovery.", helpsWith: "Assessment, adjustment, and skills support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "heart" },
-  { id: "rehab-counsellor", role: "Rehabilitation counsellor / SW", badge: "Disability Support", color: "#fff0c2", accent: "#8c6500", summary: "Rehabilitation workers for persons with disabilities.", helpsWith: "Guidance, services, and community support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "people" },
-  { id: "special-ed", role: "Special educator", badge: "Learning Needs", color: "#e3f8d8", accent: "#2d6a22", summary: "Teacher trained for learning and developmental needs.", helpsWith: "Individual learning plans and skills training.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "book" },
-  { id: "non-clinical", role: "Psychologist (non-clinical)", badge: "Talk Therapy", color: "#ffe0ec", accent: "#9e2953", summary: "Such as counselling, school, or organisational psychologists.", helpsWith: "Talk therapy and guidance within their training.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "mind" },
-  { id: "ibh-counsellor", role: "Integrated behaviour health counsellor", badge: "Health Care", color: "#d5f3ee", accent: "#0c7a6d", summary: "Counsellor working alongside health care teams.", helpsWith: "Counselling and behaviour support.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "heart" },
-  { id: "health-ed", role: "Health educator or counsellor", badge: "Chronic Illness", color: "#e9e2ff", accent: "#5b2fd6", summary: "Includes disease and diabetes counsellors.", helpsWith: "Information and support for living with illness.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "book" },
-  { id: "social-worker", role: "Social worker (incl. psychiatric)", badge: "Family & Systems", color: "#dff1ff", accent: "#1d5fa7", summary: "Trained in social and family support.", helpsWith: "Family work and linking to services. May also register with SMHA.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "people" },
-  { id: "behav-analyst", role: "Behavioural analyst", badge: "Behaviour Plans", color: "#fff0c2", accent: "#8c6500", summary: "Studies and changes behaviour patterns.", helpsWith: "Behaviour plans, often for children.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
-  { id: "support-worker", role: "Mental health support worker", badge: "Care Team", color: "#e3f8d8", accent: "#2d6a22", summary: "Supports care under a multidisciplinary team.", helpsWith: "Day-to-day support and follow-up.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "shield" },
-  { id: "arts-therapist", role: "Art, dance or movement therapist", badge: "Expressive", color: "#ffe0ec", accent: "#9e2953", summary: "Uses creative or movement methods.", helpsWith: "Expressive therapy beyond talk alone.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "art" },
-  { id: "ot", role: "Occupational therapist", badge: "Daily Routines", color: "#d5f3ee", accent: "#0c7a6d", summary: "Helps people manage daily activities.", helpsWith: "Routines, skills, and return to work or school.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
-  { id: "mh-nurse", role: "Mental health nurse", badge: "Clinical Care", color: "#e9e2ff", accent: "#5b2fd6", summary: "Nurse caring for people with mental illness.", helpsWith: "Medicine support, monitoring, and recovery care.", regulator: "State Nursing Council", regUrl: "", glyph: "doctor" },
-  { id: "ayush", role: "AYUSH mental health specialist", badge: "AYUSH PG", color: "#fff0c2", accent: "#8c6500", summary: "Holds a recognised postgraduate AYUSH qualification.", helpsWith: "Care within their system of medicine.", regulator: "State AYUSH register", regUrl: "", glyph: "shield" },
-  { id: "coach", role: "Coach or peer supporter", badge: "Non-Clinical", color: "#dff1ff", accent: "#1d5fa7", summary: "Shares experience or motivates.", helpsWith: "Listening and encouragement. Not therapy.", regulator: "No statutory register", regUrl: "", glyph: "heart" },
-]
-
-const POLICIES = {
-  pub: [
-    { name: "Mental Healthcare Act, 2017", pro: "Gives a legal right to access mental healthcare and protects patients' rights.", con: "Uneven rollout. A tracker seven years on found many states without review boards to hear complaints.", url: "https://cmhlp.org/imho/blog/tracking-the-mental-healthcare-act-2017-7-years-on/" },
-    { name: "Tele-MANAS helpline", pro: "Free, 24x7 phone support in many languages.", con: "A helpline is not the same as ongoing therapy with one person.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226319&reg=48&lang=2" },
-    { name: "Data protection (DPDP Act and Rules)", pro: "Requires notice, consent and security for personal data.", con: "Main duties start only in May 2027.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf" },
-  ],
-  pro: [
-    { name: "NCAHP Act, 2021", pro: "Creates registers for many professions, including psychologists and counsellors.", con: "Registration open in only three states so far. Some rules still draft.", url: "https://mohfw.gov.in/sites/default/files/NCAHP%20Act_1.pdf" },
-    { name: "RCI Act, 1992", pro: "A searchable register for clinical and rehabilitation professionals.", con: "Titles and routes confuse the public and students.", url: "https://rehabcouncil.nic.in" },
-    { name: "Who counts under the 2017 Act", pro: "A defined list of mental health professionals makes responsibility clear.", con: "Many counsellors and non-clinical psychologists fall outside it.", url: "https://nyaaya.org/themes/mental-health/" },
-  ],
-}
-
-const NEWS = [
-  { tag: "Court order", title: "Kerala High Court: verify before consulting (9 Dec 2026)", body: "The court directed NCAHP to issue a public advisory within three weeks. Next hearing: 20 January 2027.", note: "Check registration. We have not confirmed whether the advisory is out yet.", url: "https://www.livelaw.in/high-court/kerala-high-court/kerala-high-court-public-advisory-verification-psychologists-and-counsellors-registration-562063", src: "Source: LiveLaw" },
-  { tag: "Live", title: "NCAHP registration portal opens (7 Dec 2026)", body: "Open in three states, with others to follow.", note: "Eligible professionals in those states can apply.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346613&reg=48&lang=2", src: "Source: PIB (official)" },
-  { tag: "Draft", title: "Provisional registration rules (3 Nov 2026)", body: "Proposed route for some people already working who don't meet full criteria. Comments closed 4 December.", note: "This is not final.", url: "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2334877&reg=48&lang=2", src: "Source: PIB (official)" },
-  { tag: "Notified", title: "NCAHP registration regulations (Sept 2026)", body: "Sets up State and Central registers, with renewal every five years.", note: "A degree alone does not register you.", url: "https://www.therapycouncil.org/news/ncahp-registration-regulations-2026", src: "Source: Therapy Council" },
-  { tag: "Notified", title: "RCI renames psychology degrees (3 May 2026)", body: "For example, M.A. Clinical Psychology becomes Master in Clinical Psychology.", note: "Check updated nomenclature on the RCI portal.", url: "https://rehabcouncil.nic.in/document/change-of-nomenclature-of-courses-in-clinical-psychology-rehabilitation-psychology/", src: "Source: RCI (official)" },
-  { tag: "Upcoming", title: "Data protection duties start (13 May 2027)", body: "Consent, notice and security rules under the DPDP Rules take effect for organisations handling personal data.", note: "Upcoming compliance milestone.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf", src: "Source: PIB" },
-]
-
-const DANGER_RE = /suicid|kill(ing)? (myself|me\b)|end(ing)? (my life|it all)|(want|wanted|wish) to die|wanna die|wish i (was|were) dead|self[- ]?harm|(hurt|cut|harm)(ing)? myself|better off dead|reason to live|(don'?t|do not) want to (live|be alive|exist)|hits me|hitting me|beats me|abus|unsafe|overdos/
-const WORD_RES = [
-  /stress|anxi|worr|panic|exam|pressure|sleep|nervous|overthink/,
-  /sad|low\b|depress|grie|died|loss|lonely|alone|crying|cry\b|empty/,
-  /relationship|marriage|husband|wife|partner|family|parents|divorce|separat|break ?up|fight/,
-  /trauma|flashback|nightmare|accident|assault|attack/,
-  /child|kid\b|son\b|daughter|teen|school|adhd|autis/,
-  /alcohol|drink|smok|tobacco|drug|substance|gambl|betting|gaming|addict|screen time/,
-  /memory|forget|confus|dementia|elderly|grand(ma|pa|mother|father)/,
-  /voices|hallucin|seeing things|hearing things|paranoi|manic|mania|no sleep/,
-]
-
-function CharacterAvatar({ glyph, accent }: { glyph: RoleCard["glyph"]; accent: string }) {
-  return (
-    <svg viewBox="0 0 80 80" className="h-16 w-16" aria-hidden="true">
-      <circle cx="40" cy="40" r="36" fill="#ffffff" stroke={accent} strokeWidth="2.5" />
-      <circle cx="40" cy="30" r="11" fill="#f1c29b" />
-      <path d="M24 62c2-12 10-18 16-18s14 6 16 18" fill={accent} />
-      {glyph === "doctor" && <path d="M33 48v7m14-7v7M33 55h14" stroke="#fff" strokeWidth="2.2" fill="none" />}
-      {glyph === "mind" && <circle cx="40" cy="18" r="3" fill={accent} />}
-      {glyph === "heart" && <path d="M40 58s-7-4.5-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 47 49c0 4.5-7 9-7 9z" fill="#fff" />}
-      {glyph === "book" && <rect x="33" y="48" width="14" height="10" rx="1.5" fill="#fff" />}
-      {glyph === "people" && (
-        <>
-          <circle cx="24" cy="37" r="6" fill={accent} opacity="0.35" />
-          <circle cx="56" cy="37" r="6" fill={accent} opacity="0.35" />
-        </>
-      )}
-      {glyph === "art" && <path d="M31 56l18-10" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />}
-      {glyph === "pulse" && <path d="M29 53h5l3-5 4 9 3-4h7" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />}
-      {glyph === "shield" && <path d="M40 46l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z" fill="#fff" />}
-      <circle cx="36" cy="30" r="1.4" fill="#222" />
-      <circle cx="44" cy="30" r="1.4" fill="#222" />
-      <path d="M36 34.5q4 3 8 0" stroke="#222" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function PixelFishTank({ onPickTopic }: { onPickTopic: (t: Topic) => void }) {
-  const boxRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const swimRef = useRef(0)
-  const [query, setQuery] = useState("")
-  const [msg, setMsg] = useState("")
-  const [isSos, setIsSos] = useState(false)
-  const [hits, setHits] = useState<Topic[]>([])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const box = boxRef.current
-    if (!canvas || !box) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-
-    let w = 0
-    let h = 0
-    let pointer: [number, number] | null = null
-    let raf = 0
-    const colors = ["#ffd166", "#ff8a65", "#7fe3d0", "#f6a5c0", "#9ec5ff"]
-    const fish = Array.from({ length: 22 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 2,
-      vy: 0,
-      c: colors[i % colors.length],
-      s: 2 + (i % 3),
-    }))
-
-    const resize = () => {
-      const dpr = window.devicePixelRatio || 1
-      const nw = box.clientWidth
-      const nh = box.clientHeight
-      if (!nw) return
-      if (!w) fish.forEach((f) => { f.x *= nw; f.y *= nh })
-      w = nw
-      h = nh
-      canvas.width = w * dpr
-      canvas.height = h * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>PsychClarity — Understanding Mental Health in India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7faf9;
+      --card: #ffffff;
+      --fg: #14283a;
+      --mute: #526575;
+      --line: #d6e3e1;
+      --accent: #0c7a6d;
+      --mint: #e4f6ee;
+      --alert: #c62f3b;
+      --head: "Baloo 2", system-ui, sans-serif;
+      --body: "Atkinson Hyperlegible", system-ui, sans-serif;
     }
 
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = "rgba(255,255,255,.18)"
-      const t = performance.now() / 40
-      for (let i = 0; i < 14; i++) ctx.fillRect((i * 97) % w, h - ((t + i * 53) % h), 3, 3)
-      fish.forEach((f) => {
-        const u = f.s
-        const dir = f.vx < 0 ? -1 : 1
-        ctx.fillStyle = f.c
-        const px = (a: number, b: number, W: number, H: number) =>
-          ctx.fillRect(Math.round(f.x + (dir > 0 ? a : -a - W) * u), Math.round(f.y + b * u), W * u, H * u)
-        px(-2, -2, 5, 5)
-        px(3, -1, 2, 3)
-        px(-4, -1, 2, 3)
-        px(-6, -3, 2, 2)
-        px(-6, 2, 2, 2)
-        ctx.fillStyle = "#06222f"
-        px(2, -1, 1, 1)
-      })
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.55 var(--body);
+    }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); }
+    h1, h2, h3 { font-family: var(--head); line-height: 1.15; margin: 0; }
+    p { margin: 0; }
+
+    /* Hero (Liquid Intelligence inspired) */
+    .hero {
+      position: relative;
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 28px max(20px, 5vw) 48px;
+      color: #e9f4f3;
+      background: radial-gradient(circle at 75% 30%, #108d7c 0%, #0b4c4a 42%, #061822 100%);
+    }
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 1.45rem var(--head);
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand span span { color: #57d3c1; }
+    .brand svg { height: 32px; width: auto; }
+    .hero-body {
+      position: relative;
+      z-index: 2;
+      max-width: 44rem;
+      margin-block: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 .emphasis {
+      display: block;
+      background: linear-gradient(90deg, #9ee8dc, #57d3c1, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-desc {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: #d7eeeb;
+      max-width: 38rem;
+    }
+    .hero-details {
+      position: relative;
+      z-index: 2;
+      max-width: 46rem;
+      font-size: 0.9rem;
+      color: #b7dad6;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 16px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn-primary, .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font: 700 0.98rem var(--body);
+      text-decoration: none;
+      cursor: pointer;
+      border: 0;
+    }
+    .btn-primary { background: #fff; color: #08433d; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+
+    /* Sticky Bar */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px max(16px, calc(50vw - 36rem));
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .sticky-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .sticky-nav a { color: var(--fg); text-decoration: none; }
+    .sticky-nav a:hover { color: var(--accent); }
+    .call-pill {
+      background: var(--alert);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
     }
 
-    const step = () => {
-      let goal: [number, number, number] | null = null
-      const inp = inputRef.current
-      const boxRect = box.getBoundingClientRect()
-      if (inp) {
-        const r = inp.getBoundingClientRect()
-        if (swimRef.current > 0) {
-          swimRef.current--
-          goal = [r.left - boxRect.left + r.width / 2, r.top - boxRect.top + r.height / 2, 0.09]
-        } else if (document.activeElement === inp) {
-          goal = [r.left - boxRect.left + Math.min(r.width - 12, 24 + query.length * 7), r.top - boxRect.top + r.height / 2, 0.012]
-        }
-      }
-      fish.forEach((f) => {
-        f.vx += (Math.random() - 0.5) * 0.25
-        f.vy += (Math.random() - 0.5) * 0.2
-        if (goal) {
-          const dx = goal[0] - f.x
-          const dy = goal[1] - f.y
-          const d = Math.hypot(dx, dy) || 1
-          f.vx += (dx / d) * goal[2] * 4
-          f.vy += (dy / d) * goal[2] * 4
-        }
-        if (pointer) {
-          const dx = f.x - pointer[0]
-          const dy = f.y - pointer[1]
-          const d = Math.hypot(dx, dy) || 1
-          if (d < 90) {
-            f.vx += (dx / d) * 0.9
-            f.vy += (dy / d) * 0.9
-          }
-        }
-        const v = Math.hypot(f.vx, f.vy)
-        const max = swimRef.current ? 4 : 1.8
-        if (v > max) { f.vx *= max / v; f.vy *= max / v }
-        f.x += f.vx
-        f.y += f.vy
-        if (f.x < 10) f.vx += 0.3
-        if (f.x > w - 10) f.vx -= 0.3
-        if (f.y < 10) f.vy += 0.3
-        if (f.y > h - 10) f.vy -= 0.3
-      })
-      draw()
-      raf = requestAnimationFrame(step)
+    /* Main Layout */
+    main {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 48px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+    section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.1rem); }
+    .mute { color: var(--mute); font-size: 0.92rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+
+    /* Topics Grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 12px;
+    }
+    .topic-btn {
+      min-height: 6rem;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      padding: 16px;
+      text-align: left;
+      font: 700 1.05rem/1.25 var(--head);
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .topic-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    /* Pixel Fish Tank */
+    .aqua {
+      position: relative;
+      min-height: 21rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 24px;
+      background: linear-gradient(#0c3f55, #06222f);
+      padding: 48px 16px;
+    }
+    #tank {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ask-card {
+      position: relative;
+      width: min(36rem, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      border-radius: 18px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .ask-card label { font-weight: 700; }
+    .ask-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ask-row input {
+      flex: 1 1 14rem;
+      min-width: 0;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      color: #14252f;
+      background: #fff;
+    }
+    .ask-row input:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+    .gold-btn {
+      background: #ffd166;
+      color: #14252f;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font: 700 0.95rem var(--head);
+      cursor: pointer;
+    }
+    .ask-out { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ask-out:empty { display: none; }
+    .sos-box {
+      width: 100%;
+      background: #fff;
+      color: #8f1220;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
     }
 
-    const onMove = (e: PointerEvent) => {
-      const a = box.getBoundingClientRect()
-      pointer = [e.clientX - a.left, e.clientY - a.top]
+    /* Quiz & Result Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    const onLeave = () => { pointer = null }
-    box.addEventListener("pointermove", onMove)
-    box.addEventListener("pointerleave", onLeave)
-    const ro = new ResizeObserver(resize)
-    ro.observe(box)
-    resize()
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(step)
-    else draw()
+    .card label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 0.95rem; }
+    .card label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+    .card select {
+      font: inherit;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--fg);
+      max-width: 100%;
+    }
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+    }
+    legend { font-weight: 700; padding: 0 6px; font-size: 0.92rem; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font: 700 0.95rem var(--body);
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: 700 0.88rem var(--body);
+      cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--accent); }
 
-    return () => {
-      cancelAnimationFrame(raf)
-      ro.disconnect()
-      box.removeEventListener("pointermove", onMove)
-      box.removeEventListener("pointerleave", onLeave)
+    /* 16-Role 3D Character Flip Cards */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 16px;
     }
-  }, [query])
+    .flip-wrap { perspective: 1000px; height: 16.5rem; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(20, 40, 58, 0.06);
+    }
+    .flip-front {
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      background: #fff;
+      border: 2px solid var(--accent);
+    }
+    .role-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid currentColor;
+    }
+    .avatar-svg { width: 68px; height: 68px; }
+    .flip-front h3 { font-size: 1.05rem; color: var(--fg); }
+    .flip-hint { font-size: 0.78rem; font-weight: 700; color: var(--mute); margin-top: 2px; }
+    .flip-back p { font-size: 0.84rem; line-height: 1.45; }
+    .flip-reg {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      font-size: 0.8rem;
+    }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const clean = query.toLowerCase().replace(/\u2019/g, "'").replace(/(substance|drug|alcohol) abuse/g, "$1").trim()
-    if (!clean) {
-      setIsSos(false)
-      setMsg("Type a few words first, or pick a tile above.")
-      setHits([])
-      return
+    /* Two-Column Grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+      gap: 20px;
     }
-    if (DANGER_RE.test(clean)) {
-      setIsSos(true)
-      setMsg("You deserve help from a person now. Call 112 or Tele-MANAS 14416 (free, 24x7). If you can, stay with someone you trust.")
-      setHits([])
-      return
+    .mint-box {
+      background: var(--mint);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    setIsSos(false)
-    const matched = WORD_RES.map((r, i) => (r.test(clean) ? i : -1)).filter((i) => i >= 0).slice(0, 3)
-    if (matched.length) {
-      setMsg("These topics may be close. Open one:")
-      setHits(matched.map((i) => TOPICS[i]))
-    } else {
-      setMsg("I couldn't match that. This is a good place to start:")
-      setHits([TOPICS[8]])
+    .tab-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: 700 0.88rem var(--body);
+      cursor: pointer;
+      background: #eef3f2;
+      color: var(--fg);
     }
-    swimRef.current = 60
-  }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .pol-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
-  return (
-    <div
-      ref={boxRef}
-      className="relative flex min-h-[21rem] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-[#0c3f55] to-[#06222f] px-4 py-12"
-    >
-      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />
-      <form
-        onSubmit={handleSubmit}
-        className="relative flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-white/30 bg-white/15 p-5 text-white backdrop-blur-md"
-      >
-        <label htmlFor="mind" className="font-bold">
-          Not sure which to pick? Type it in your own words
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <input
-            ref={inputRef}
-            id="mind"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); setMsg(""); setHits([]) }}
-            maxLength={200}
-            autoComplete="off"
-            placeholder="I can't sleep before exams"
-            className="min-w-0 flex-1 rounded-full bg-white px-4 py-2.5 text-[#14252f] outline-none focus:ring-2 focus:ring-[#ffd166]"
-          />
-          <button
-            type="submit"
-            className="rounded-full bg-[#ffd166] px-5 py-2.5 font-bold text-[#14252f] transition hover:brightness-95"
-          >
-            Find my topic
-          </button>
-        </div>
-        {msg && (
-          <div role="status" className="flex flex-wrap items-center gap-2 pt-1">
-            <p className={isSos ? "w-full rounded-xl bg-white px-3 py-2 font-bold text-[#8f1220]" : "w-full text-sm text-white"}>
-              {msg}
-            </p>
-            {hits.map((h) => (
-              <button
-                key={h.name}
-                type="button"
-                onClick={() => onPickTopic(h)}
-                className="rounded-full bg-[#ffd166] px-4 py-1.5 text-sm font-bold text-[#14252f]"
-              >
-                {h.name}
-              </button>
-            ))}
-          </div>
-        )}
-        <small className="text-white/80">
-          Simple word match on your device only. Nothing is saved or sent. In distress, call 14416 or 112.
-        </small>
-      </form>
+    /* News Grid */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+      gap: 16px;
+    }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+    .urgent-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 6px 14px;
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      background: #10222c;
+      color: #e9f4f3;
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+    footer small { color: rgba(233, 244, 243, 0.72); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flip-card { transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Section (Liquid Intelligence inspired) -->
+  <header class="hero" id="top">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-top">
+      <a class="brand" href="#top">
+        <svg aria-hidden="true" viewBox="0 0 780 560">
+          <defs>
+            <linearGradient id="pc-teal" x1="0" y1="1" x2=".86" y2=".04">
+              <stop stop-color="#08433d" />
+              <stop offset="1" stop-color="#0c7a6d" />
+            </linearGradient>
+            <linearGradient id="pc-mint" x1="0" y1="0" x2=".78" y2=".92">
+              <stop stop-color="#0c7a6d" />
+              <stop offset=".62" stop-color="#108d7c" />
+              <stop offset="1" stop-color="#57d3c1" />
+            </linearGradient>
+            <linearGradient id="pc-flow" x1="0" y1=".7" x2="1" y2=".49">
+              <stop stop-color="#08202b" />
+              <stop offset=".63" stop-color="#108d7c" />
+              <stop offset="1" stop-color="#9ee8dc" />
+            </linearGradient>
+          </defs>
+          <circle cx="215" cy="375" r="110" fill="url(#pc-teal)" />
+          <circle cx="565" cy="375" r="110" fill="url(#pc-flow)" />
+          <circle cx="390" cy="175" r="120" fill="url(#pc-mint)" />
+          <circle cx="390" cy="290" r="195" fill="none" stroke="#9ee8dc" stroke-width="22" stroke-dasharray="36 44" opacity="0.7" />
+        </svg>
+        <span>Psych<span>Clarity</span></span>
+      </a>
+      <a class="call-pill" href="tel:14416">In distress? 14416</a>
     </div>
-  )
-}
 
-export default function Demo(props: Partial<typeof HERO_SETTINGS>) {
-  const { brand, ...values } = { ...HERO_SETTINGS, ...props }
-  const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null)
-  const [quizResult, setQuizResult] = useState<null | { heading: string; who: string; therapies: string; questions: string[] }>(null)
-  const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({})
-  const [stateName, setStateName] = useState("Gujarat")
-  const [policyTab, setPolicyTab] = useState<"pub" | "pro">("pub")
-  const [newsFilter, setNewsFilter] = useState("All")
+    <div class="hero-body">
+      <h1>
+        Understanding
+        <span class="emphasis">Mental Health</span>
+      </h1>
+      <p class="hero-desc">
+        Find the right kind of support, check who you trust, and connect people, professionals, and regulators in India.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#topics">Pick your topic</a>
+        <a class="btn-ghost" href="#roles">Explore 16 Roles</a>
+      </div>
+    </div>
 
-  // Quiz state
-  const [danger, setDanger] = useState("No")
-  const [checkedSyms, setCheckedSyms] = useState<string[]>([])
-  const [severity, setSeverity] = useState(0)
+    <p class="hero-details">
+      Independent public mental health information for India. Check registration across NMC, RCI, and NCAHP, explore who does what, and reach Tele-MANAS at 14416 (free, 24x7) or 112 in immediate danger.
+    </p>
+  </header>
 
-  const toggleFlip = (id: string) =>
-    setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  <!-- Sticky Navigation Strip -->
+  <div class="sticky-bar">
+    <nav class="sticky-nav" aria-label="Main">
+      <a href="#topics">Find support</a>
+      <a href="#roles">16 Roles</a>
+      <a href="#policy">Policy Lab</a>
+      <a href="#news">News</a>
+      <a href="#legal">Legal Help</a>
+    </nav>
+    <a class="call-pill" href="tel:14416">Tele-MANAS: 14416</a>
+  </div>
 
-  const submitQuiz = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!selectedTopic) return
-    if (danger !== "No") {
-      setQuizResult({
-        heading: "Get help now",
-        who: "Call 112 or Tele-MANAS 14416, or go to the nearest hospital. Stay with someone you trust.",
-        therapies: "",
-        questions: [],
-      })
-      return
-    }
-    let who = selectedTopic.defaultPro
-    if (severity === 1 && who === "Psychologist or counsellor") who = "Psychologist; see a clinical psychologist if it continues"
-    if (severity === 2 && who !== "Psychiatrist") who = "Psychiatrist or clinical psychologist"
-    if (selectedTopic.name.startsWith("Memory")) who = "Psychiatrist or neurologist, with a psychologist for assessment"
-    const qs = ["What is your qualification and registration number?"]
-    if (checkedSyms.length) qs.push(`Have you worked with these: ${checkedSyms.join(", ")}?`)
-    qs.push("If this doesn't feel right, can we change the approach or can you refer me?")
-    setQuizResult({ heading: "A good place to start", who, therapies: selectedTopic.therapies, questions: qs })
-  }
-
-  const filteredNews = newsFilter === "All" ? NEWS : NEWS.filter((n) => n.tag === newsFilter)
-  const stateOpen = ["Gujarat", "Karnataka", "Himachal Pradesh"].includes(stateName)
-
-  return (
-    <div className="min-h-screen bg-[#f7faf9] text-[#14283a]">
-      {/* Liquid Intelligence Hero */}
-      <LiquidIntelligenceHero
-        {...values}
-        brand={
-          brand === "PsychClarity" ? (
-            <span className="inline-flex items-center gap-2 font-bold">
-              <PsychClarityMark />
-              <span>
-                Psych<span className="text-[#0c7a6d]">Clarity</span>
-              </span>
-            </span>
-          ) : (
-            brand
-          )
-        }
-        details="Independent public mental health information for India. Check registration across NMC, RCI, and NCAHP, explore who does what, and reach Tele-MANAS at 14416 (free, 24x7) or 112 in immediate danger."
-      />
-
-      {/* Quick Distress Strip */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#d6e3e1] bg-white/95 px-4 py-2.5 backdrop-blur">
-        <div className="flex flex-wrap gap-3 text-sm font-semibold">
-          <a href="#topics" className="hover:text-[#0c7a6d]">Find support</a>
-          <a href="#roles" className="hover:text-[#0c7a6d]">16 Roles</a>
-          <a href="#policy" className="hover:text-[#0c7a6d]">Policy Lab</a>
-          <a href="#news" className="hover:text-[#0c7a6d]">News</a>
-          <a href="#legal" className="hover:text-[#0c7a6d]">Legal Help</a>
-        </div>
-        <a
-          href="tel:14416"
-          className="rounded-full bg-[#c62f3b] px-4 py-1 text-sm font-bold text-white"
-        >
-          In distress? 14416
-        </a>
+  <main>
+    <!-- Topics & Pixel Fish Tank -->
+    <section id="topics">
+      <div>
+        <h2>What would you like help with?</h2>
+        <p class="mute">General guidance, not a diagnosis. Checklist answers stay on your device.</p>
       </div>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
-        {/* Topics & Pixel Fish Tank */}
-        <section id="topics" className="flex flex-col gap-6">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">What would you like help with?</h2>
-            <p className="mt-1 text-sm text-[#526575]">General guidance, not a diagnosis. Checklist answers stay on your device.</p>
+      <div id="topicsGrid" class="topics-grid"></div>
+
+      <div id="aqua" class="aqua">
+        <canvas id="tank" aria-hidden="true"></canvas>
+        <form id="askForm" class="ask-card">
+          <label for="mind">Not sure which to pick? Type it in your own words</label>
+          <div class="ask-row">
+            <input id="mind" type="text" maxlength="200" autocomplete="off" placeholder="I can't sleep before exams" />
+            <button type="submit" class="gold-btn">Find my topic</button>
           </div>
+          <div id="askOut" class="ask-out" role="status"></div>
+          <small style="color:rgba(255,255,255,0.82)">
+            Simple word match on your device only. Nothing is saved or sent. In distress, call 14416 or 112.
+          </small>
+        </form>
+      </div>
 
-          {!selectedTopic && !quizResult && (
-            <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                {TOPICS.map((t) => (
-                  <button
-                    key={t.name}
-                    type="button"
-                    onClick={() => { setSelectedTopic(t); setCheckedSyms([]); setSeverity(0); setDanger("No"); setQuizResult(null) }}
-                    style={{ backgroundColor: t.tint }}
-                    className="min-h-24 rounded-2xl border-2 border-transparent p-4 text-left font-bold leading-snug text-[#14283a] transition hover:border-[#0c7a6d]"
-                  >
-                    {t.name}
-                  </button>
-                ))}
-              </div>
-              <PixelFishTank onPickTopic={(t) => { setSelectedTopic(t); setCheckedSyms([]); setQuizResult(null) }} />
-            </>
-          )}
+      <form id="quizForm" class="card" hidden></form>
+      <div id="quizResult" class="card" hidden aria-live="polite"></div>
+    </section>
 
-          {selectedTopic && !quizResult && (
-            <form onSubmit={submitQuiz} className="flex flex-col gap-4 rounded-2xl border border-[#d6e3e1] bg-white p-6">
-              <h3 className="text-xl font-bold">{selectedTopic.name}</h3>
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                Is anyone in danger now, or unable to stay safe?
-                <select value={danger} onChange={(e) => setDanger(e.target.value)} className="rounded-full border border-[#d6e3e1] px-3 py-2 font-normal">
-                  <option>No</option>
-                  <option>Yes or not sure</option>
-                </select>
-              </label>
-              <fieldset className="flex flex-col gap-2 rounded-xl border border-[#d6e3e1] p-4">
-                <legend className="px-1 text-sm font-semibold">What fits? Pick any</legend>
-                {selectedTopic.symptoms.map((sym) => (
-                  <label key={sym} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={checkedSyms.includes(sym)}
-                      onChange={() =>
-                        setCheckedSyms((prev) =>
-                          prev.includes(sym) ? prev.filter((x) => x !== sym) : [...prev, sym]
-                        )
-                      }
-                    />
-                    {sym}
-                  </label>
-                ))}
-              </fieldset>
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                How much is it affecting daily life?
-                <select value={severity} onChange={(e) => setSeverity(Number(e.target.value))} className="rounded-full border border-[#d6e3e1] px-3 py-2 font-normal">
-                  <option value={0}>A little: daily tasks are manageable</option>
-                  <option value={1}>Quite a lot: work, study or sleep are often hard</option>
-                  <option value={2}>Severely: most days I can't manage</option>
-                </select>
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <button type="submit" className="rounded-full bg-[#0c7a6d] px-5 py-2 font-bold text-white">
-                  Show my result
-                </button>
-                <button type="button" onClick={() => setSelectedTopic(null)} className="rounded-full border border-[#d6e3e1] px-5 py-2 font-semibold">
-                  Change topic
-                </button>
-              </div>
-            </form>
-          )}
+    <!-- 16-Role Directory as Character Flip Cards -->
+    <section id="roles">
+      <div class="row between">
+        <div>
+          <h2>Who does what — 16 Character Cards</h2>
+          <p class="mute">Tap or click any character card to flip it and check scope &amp; registration.</p>
+        </div>
+        <button type="button" class="btn-outline" id="resetCards">Reset all cards</button>
+      </div>
+      <div id="rolesGrid" class="roles-grid"></div>
+      <p class="mute">
+        NCAHP registration portal opened on 7 December 2026 in Gujarat, Karnataka and Himachal Pradesh only. Not finding someone there does not by itself mean they are unqualified.
+      </p>
+    </section>
 
-          {quizResult && (
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#0c7a6d] bg-white p-6">
-              <p className="text-sm font-semibold text-[#526575]">{quizResult.heading}</p>
-              <h3 className="text-2xl font-bold">{quizResult.who}</h3>
-              {quizResult.therapies && <p className="text-sm">Therapies you may hear about: {quizResult.therapies}.</p>}
-              {quizResult.questions.length > 0 && (
-                <ul className="list-disc pl-5 text-sm">
-                  {quizResult.questions.map((q) => <li key={q}>{q}</li>)}
-                </ul>
-              )}
-              <button
-                type="button"
-                onClick={() => { setQuizResult(null); setSelectedTopic(null) }}
-                className="self-start rounded-full bg-[#0c7a6d] px-5 py-2 text-sm font-bold text-white"
-              >
-                Start again
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* 16-Role Directory as Character Flip Cards */}
-        <section id="roles" className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight">Who does what — 16 Character Cards</h2>
-              <p className="mt-1 text-sm text-[#526575]">
-                Tap or click any character card to flip it and check scope &amp; registration.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setFlippedIds({})}
-              className="rounded-full border border-[#d6e3e1] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#0c7a6d]"
-            >
-              Reset all cards
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ROLES.map((item) => {
-              const isFlipped = !!flippedIds[item.id]
-              return (
-                <div
-                  key={item.id}
-                  style={{ perspective: "1000px" }}
-                  className="h-64"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFlip(item.id)}
-                    aria-pressed={isFlipped}
-                    style={{
-                      transformStyle: "preserve-3d",
-                      transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-                    }}
-                    className="relative h-full w-full cursor-pointer text-left transition-transform duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0c7a6d] focus-visible:ring-offset-2 rounded-2xl"
-                  >
-                    {/* Front Face */}
-                    <div
-                      style={{ backgroundColor: item.color, backfaceVisibility: "hidden" }}
-                      className="absolute inset-0 flex flex-col items-center justify-between rounded-2xl border border-black/10 p-5 text-center shadow-sm"
-                    >
-                      <span
-                        style={{ color: item.accent, borderColor: item.accent }}
-                        className="rounded-full border bg-white/80 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
-                      >
-                        {item.badge}
-                      </span>
-                      <CharacterAvatar glyph={item.glyph} accent={item.accent} />
-                      <div>
-                        <h3 className="font-bold leading-tight text-[#14283a]">{item.role}</h3>
-                        <p className="mt-1 text-xs font-semibold text-[#526575]">Tap to flip</p>
-                      </div>
-                    </div>
-
-                    {/* Back Face */}
-                    <div
-                      style={{
-                        backfaceVisibility: "hidden",
-                        transform: "rotateY(180deg)",
-                        borderColor: item.accent,
-                      }}
-                      className="absolute inset-0 flex flex-col justify-between rounded-2xl border-2 bg-white p-4 text-left shadow-sm"
-                    >
-                      <div className="flex flex-col gap-2">
-                        <h3 className="text-sm font-bold" style={{ color: item.accent }}>
-                          {item.role}
-                        </h3>
-                        <p className="text-xs leading-relaxed text-[#14283a]">{item.summary}</p>
-                        <p className="text-xs leading-relaxed text-[#526575]">
-                          <strong className="text-[#14283a]">Helps with:</strong> {item.helpsWith}
-                        </p>
-                      </div>
-                      <div className="border-t border-[#d6e3e1] pt-2 text-xs">
-                        <span className="font-bold text-[#14283a]">Check: </span>
-                        {item.regUrl ? (
-                          <a
-                            href={item.regUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-[#0c7a6d] underline"
-                          >
-                            {item.regulator}
-                          </a>
-                        ) : (
-                          <span className="text-[#526575]">{item.regulator}</span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-          <p className="text-xs text-[#526575]">
-            NCAHP registration portal opened on 7 December 2026 in Gujarat, Karnataka and Himachal Pradesh only. Not finding someone there does not by itself mean they are unqualified.
-          </p>
-        </section>
-
-        {/* Policy Lab & Voices */}
-        <section id="policy" className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-2xl bg-[#e4f6ee] p-6">
-            <h2 className="text-2xl font-bold">Policy lab: state portal status</h2>
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              Choose a state
-              <select
-                value={stateName}
-                onChange={(e) => setStateName(e.target.value)}
-                className="rounded-full border border-[#d6e3e1] bg-white px-3 py-2 font-normal"
-              >
-                <option>Gujarat</option>
-                <option>Karnataka</option>
-                <option>Himachal Pradesh</option>
-                <option>Maharashtra</option>
-                <option>Another state or UT</option>
-              </select>
-            </label>
-            <p className="text-sm font-medium">
-              {stateOpen
-                ? "Open: eligible psychologists and counsellors can apply on the portal."
-                : "Not open at launch. Other states are being added in phases; check the portal."}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#d6e3e1] bg-white p-6">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setPolicyTab("pub")}
-                className={`rounded-full px-4 py-1.5 text-sm font-bold ${policyTab === "pub" ? "bg-[#0c7a6d] text-white" : "bg-[#f1f5f4]"}`}
-              >
-                Public policy
-              </button>
-              <button
-                type="button"
-                onClick={() => setPolicyTab("pro")}
-                className={`rounded-full px-4 py-1.5 text-sm font-bold ${policyTab === "pro" ? "bg-[#0c7a6d] text-white" : "bg-[#f1f5f4]"}`}
-              >
-                Professional policy
-              </button>
-            </div>
-            <div className="flex flex-col gap-3">
-              {POLICIES[policyTab].map((p) => (
-                <div key={p.name} className="rounded-xl border border-[#d6e3e1] p-3 text-sm">
-                  <div className="font-bold">{p.name}</div>
-                  <p className="mt-1"><span className="font-semibold">Pro:</span> {p.pro}</p>
-                  <p><span className="font-semibold">Con:</span> {p.con}</p>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-[#0c7a6d] underline">
-                    Source
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* News Tracker */}
-        <section id="news" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-3xl font-bold tracking-tight">News and updates</h2>
-            <select
-              value={newsFilter}
-              onChange={(e) => setNewsFilter(e.target.value)}
-              className="rounded-full border border-[#d6e3e1] bg-white px-4 py-1.5 text-sm"
-            >
-              <option>All</option>
-              <option>Court order</option>
-              <option>Draft</option>
-              <option>Notified</option>
-              <option>Live</option>
-              <option>Upcoming</option>
+    <!-- Policy Lab & Voices -->
+    <section id="policy">
+      <div class="two-col">
+        <div class="mint-box">
+          <h2>Policy lab: state portal status</h2>
+          <label style="display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:0.95rem">
+            Choose a state
+            <select id="stateSelect" style="font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--fg)">
+              <option>Gujarat</option>
+              <option>Karnataka</option>
+              <option>Himachal Pradesh</option>
+              <option>Maharashtra</option>
+              <option>Another state or UT</option>
             </select>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredNews.map((n) => (
-              <article key={n.title} className="flex flex-col gap-2 rounded-2xl border border-[#d6e3e1] bg-white p-5">
-                <span className="self-start rounded border border-[#0c7a6d] px-2 py-0.5 text-xs font-bold text-[#0c7a6d]">
-                  {n.tag}
-                </span>
-                <h3 className="font-bold leading-snug">{n.title}</h3>
-                <p className="text-sm text-[#526575]">{n.body}</p>
-                <p className="text-xs"><strong>For you:</strong> {n.note}</p>
-                <a href={n.url} target="_blank" rel="noopener noreferrer" className="mt-auto text-xs font-semibold text-[#0c7a6d] underline">
-                  {n.src}
-                </a>
-              </article>
-            ))}
-          </div>
-        </section>
+          </label>
+          <p id="stateOut" role="status" style="font-size:0.95rem"></p>
+        </div>
 
-        {/* Legal Help */}
-        <section id="legal" className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#d6e3e1] bg-white p-5">
-            <h3 className="text-lg font-bold">Free legal aid</h3>
-            <p className="mt-1 text-sm">
-              Under the Mental Healthcare Act, 2017 (section 27), a person with mental illness is entitled to free legal services. Call NALSA at <strong>15100</strong> or visit your District Legal Services Authority.
-            </p>
+        <div class="card">
+          <div class="row">
+            <button type="button" class="tab-btn active" id="tabPub">Public policy</button>
+            <button type="button" class="tab-btn" id="tabPro">Professional policy</button>
           </div>
-          <div className="rounded-2xl border border-[#d6e3e1] bg-white p-5">
-            <h3 className="text-lg font-bold">Urgent numbers</h3>
-            <ul className="mt-1 grid grid-cols-2 gap-1 text-sm">
-              <li>Emergency: <strong>112</strong></li>
-              <li>Mental health: <strong>14416</strong></li>
-              <li>Women: <strong>181 / 14490</strong></li>
-              <li>Child: <strong>1098</strong></li>
-              <li>Cyber crime: <strong>1930</strong></li>
-              <li>Consumer: <strong>1915</strong></li>
-            </ul>
-          </div>
-        </section>
-      </main>
+          <div id="polList" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+    </section>
 
-      <footer className="bg-[#10222c] px-4 py-6 text-center text-sm text-[#e9f4f3]">
-        Need help now? Tele-MANAS 14416 (free, 24x7). In immediate danger, call 112.
-        <br />
-        <small className="text-white/70">PsychClarity is independent public information, not a government site. Sources reviewed 28 December 2026.</small>
-      </footer>
-    </div>
-  )
-}
+    <!-- News Tracker -->
+    <section id="news">
+      <div class="row between">
+        <h2>News and updates</h2>
+        <select id="newsFilter" aria-label="Filter news" style="font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--fg)">
+          <option>All</option>
+          <option>Court order</option>
+          <option>Draft</option>
+          <option>Notified</option>
+          <option>Live</option>
+          <option>Upcoming</option>
+        </select>
+      </div>
+      <div id="newsGrid" class="news-grid"></div>
+    </section>
+
+    <!-- Legal Help -->
+    <section id="legal">
+      <div class="two-col">
+        <div class="card">
+          <h3>Free legal aid</h3>
+          <p style="font-size:0.94rem">
+            Under the Mental Healthcare Act, 2017 (section 27), a person with mental illness is entitled to free legal services. Call NALSA at <strong>15100</strong> or visit your District Legal Services Authority.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Urgent numbers</h3>
+          <ul class="urgent-list">
+            <li>Emergency: <strong>112</strong></li>
+            <li>Mental health: <strong>14416</strong></li>
+            <li>Women: <strong>181 / 14490</strong></li>
+            <li>Child: <strong>1098</strong></li>
+            <li>Cyber crime: <strong>1930</strong></li>
+            <li>Consumer: <strong>1915</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Need help now? Tele-MANAS 14416 (free, 24x7). In immediate danger, call 112.<br />
+    <small>PsychClarity is independent public information, not a government site. Sources reviewed 28 December 2026.</small>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    // ---------- Hero Liquid Orb Animation ----------
+    (() => {
+      const c = $("heroCanvas");
+      const g = c.getContext("2d");
+      let w = 0, h = 0;
+      const resize = () => {
+        const dpr = window.devicePixelRatio || 1;
+        w = c.clientWidth;
+        h = c.clientHeight;
+        c.width = w * dpr;
+        c.height = h * dpr;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      const draw = (t) => {
+        g.clearRect(0, 0, w, h);
+        const cx = w * 0.78;
+        const cy = h * 0.44;
+        const base = Math.min(w, h) * 0.24;
+        for (let i = 0; i < 10; i++) {
+          const angle = t * (i % 2 === 0 ? 0.00028 : -0.00022) + (i * Math.PI) / 5;
+          const rx = base * (0.65 + (i % 3) * 0.28);
+          const ry = base * (0.35 + ((i + 1) % 3) * 0.22);
+          g.save();
+          g.translate(cx, cy);
+          g.rotate(angle);
+          g.beginPath();
+          g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          g.strokeStyle = i % 2 === 0 ? "rgba(158, 232, 220, 0.24)" : "rgba(87, 211, 193, 0.16)";
+          g.lineWidth = i % 3 === 0 ? 3 : 1.5;
+          g.stroke();
+          g.restore();
+        }
+        if (!calm) requestAnimationFrame(draw);
+      };
+      window.addEventListener("resize", resize);
+      resize();
+      draw(0);
+    })();
+
+    // ---------- Data ----------
+    const TOPICS = [
+      { name: "Stress and anxiety", defaultPro: "Psychologist or counsellor", symptoms: ["Constant worry", "Panic feelings", "Exam or work pressure", "Trouble sleeping"], therapies: "CBT, REBT, ACT, mindfulness-based work", tint: "#ffe0ec" },
+      { name: "Low mood or grief", defaultPro: "Psychologist or counsellor", symptoms: ["Loss of someone", "Little interest in things", "Feeling lonely", "Low energy"], therapies: "CBT, interpersonal therapy, grief work", tint: "#dff1ff" },
+      { name: "Relationship or family", defaultPro: "Psychologist or counsellor", symptoms: ["Couple conflict", "Family conflict", "Separation", "Parenting"], therapies: "Couple therapy, family therapy", tint: "#e3f8d8" },
+      { name: "Trauma", defaultPro: "Clinical psychologist", symptoms: ["A distressing event", "Flashbacks or nightmares", "Avoiding reminders"], therapies: "Trauma-focused CBT, EMDR", tint: "#fff0c2" },
+      { name: "Child or teenager (for parents)", defaultPro: "Clinical psychologist", symptoms: ["Learning or attention", "Behaviour", "Development delay", "Emotional worries"], therapies: "Play therapy, behaviour therapy, parent training", tint: "#ece3ff" },
+      { name: "Addiction", defaultPro: "Psychiatrist", symptoms: ["Alcohol", "Tobacco", "Other substances", "Gaming, betting or screens"], therapies: "Motivational interviewing, CBT, medical de-addiction care", tint: "#ffe0ec" },
+      { name: "Memory or older adults", defaultPro: "Psychiatrist", symptoms: ["Forgetting recent things", "Confusion", "Change in behaviour", "Caregiver stress"], therapies: "Medical check, memory assessment, caregiver support", tint: "#dff1ff" },
+      { name: "Unusual experiences or very high energy", defaultPro: "Psychiatrist", symptoms: ["Seeing or hearing things others don't", "Very little sleep with high energy", "Strong fears others don't share"], therapies: "Psychiatric care first, therapy alongside", tint: "#e3f8d8" },
+      { name: "I'm not sure", defaultPro: "Psychologist or counsellor", symptoms: ["Something feels off", "Someone suggested I get help", "I want an assessment"], therapies: "Decide together after a first session", tint: "#fff0c2" },
+    ];
+
+    const ROLES = [
+      { id: "psychiatrist", role: "Psychiatrist", badge: "Can Prescribe", color: "#d5f3ee", accent: "#0c7a6d", summary: "Medical doctor specialised in mental health.", helpsWith: "Diagnosis, medicines, hospital care, and some therapy.", regulator: "National Medical Commission (NMC)", regUrl: "https://nmc.org.in/information-desk/indian-medical-register", glyph: "doctor" },
+      { id: "clinical-psych", role: "Clinical psychologist", badge: "RCI Registered", color: "#e9e2ff", accent: "#5b2fd6", summary: "Psychologist with RCI-recognised clinical training. Includes Associate level.", helpsWith: "Assessment, diagnosis support, and therapy. No medicines.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "mind" },
+      { id: "rehab-psych", role: "Rehabilitation psychologist", badge: "RCI Registered", color: "#dff1ff", accent: "#1d5fa7", summary: "Works with disability and recovery.", helpsWith: "Assessment, adjustment, and skills support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "heart" },
+      { id: "rehab-counsellor", role: "Rehabilitation counsellor / SW", badge: "Disability Support", color: "#fff0c2", accent: "#8c6500", summary: "Rehabilitation workers for persons with disabilities.", helpsWith: "Guidance, services, and community support.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "people" },
+      { id: "special-ed", role: "Special educator", badge: "Learning Needs", color: "#e3f8d8", accent: "#2d6a22", summary: "Teacher trained for learning and developmental needs.", helpsWith: "Individual learning plans and skills training.", regulator: "Rehabilitation Council of India (RCI)", regUrl: "https://rehabcouncil.nic.in", glyph: "book" },
+      { id: "non-clinical", role: "Psychologist (non-clinical)", badge: "Talk Therapy", color: "#ffe0ec", accent: "#9e2953", summary: "Such as counselling, school, or organisational psychologists.", helpsWith: "Talk therapy and guidance within their training.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "mind" },
+      { id: "ibh-counsellor", role: "Integrated behaviour health counsellor", badge: "Health Care", color: "#d5f3ee", accent: "#0c7a6d", summary: "Counsellor working alongside health care teams.", helpsWith: "Counselling and behaviour support.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "heart" },
+      { id: "health-ed", role: "Health educator or counsellor", badge: "Chronic Illness", color: "#e9e2ff", accent: "#5b2fd6", summary: "Includes disease and diabetes counsellors.", helpsWith: "Information and support for living with illness.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "book" },
+      { id: "social-worker", role: "Social worker (incl. psychiatric)", badge: "Family & Systems", color: "#dff1ff", accent: "#1d5fa7", summary: "Trained in social and family support.", helpsWith: "Family work and linking to services. May also register with SMHA.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "people" },
+      { id: "behav-analyst", role: "Behavioural analyst", badge: "Behaviour Plans", color: "#fff0c2", accent: "#8c6500", summary: "Studies and changes behaviour patterns.", helpsWith: "Behaviour plans, often for children.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
+      { id: "support-worker", role: "Mental health support worker", badge: "Care Team", color: "#e3f8d8", accent: "#2d6a22", summary: "Supports care under a multidisciplinary team.", helpsWith: "Day-to-day support and follow-up.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "shield" },
+      { id: "arts-therapist", role: "Art, dance or movement therapist", badge: "Expressive", color: "#ffe0ec", accent: "#9e2953", summary: "Uses creative or movement methods.", helpsWith: "Expressive therapy beyond talk alone.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "art" },
+      { id: "ot", role: "Occupational therapist", badge: "Daily Routines", color: "#d5f3ee", accent: "#0c7a6d", summary: "Helps people manage daily activities.", helpsWith: "Routines, skills, and return to work or school.", regulator: "NCAHP", regUrl: "https://swasthyasangam.ncahp.gov.in", glyph: "pulse" },
+      { id: "mh-nurse", role: "Mental health nurse", badge: "Clinical Care", color: "#e9e2ff", accent: "#5b2fd6", summary: "Nurse caring for people with mental illness.", helpsWith: "Medicine support, monitoring, and recovery care.", regulator: "State Nursing Council", regUrl: "", glyph: "doctor" },
+      { id: "ayush", role: "AYUSH mental health specialist", badge: "AYUSH PG", color: "#fff0c2", accent: "#8c6500", summary: "Holds a recognised postgraduate AYUSH qualification.", helpsWith: "Care within their system of medicine.", regulator: "State AYUSH register", regUrl: "", glyph: "shield" },
+      { id: "coach", role: "Coach or peer supporter", badge: "Non-Clinical", color: "#dff1ff", accent: "#1d5fa7", summary: "Shares experience or motivates.", helpsWith: "Listening and encouragement. Not therapy.", regulator: "No statutory register", regUrl: "", glyph: "heart" },
+    ];
+
+    const POLICIES = {
+      pub: [
+        { name: "Mental Healthcare Act, 2017", pro: "Gives a legal right to access mental healthcare and protects patients' rights.", con: "Uneven rollout. A tracker seven years on found many states without review boards to hear complaints.", url: "https://cmhlp.org/imho/blog/tracking-the-mental-healthcare-act-2017-7-years-on/" },
+        { name: "Tele-MANAS helpline", pro: "Free, 24x7 phone support in many languages.", con: "A helpline is not the same as ongoing therapy with one person.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226319&reg=48&lang=2" },
+        { name: "Data protection (DPDP Act and Rules)", pro: "Requires notice, consent and security for personal data.", con: "Main duties start only in May 2027.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf" },
+      ],
+      pro: [
+        { name: "NCAHP Act, 2021", pro: "Creates registers for many professions, including psychologists and counsellors.", con: "Registration open in only three states so far. Some rules still draft.", url: "https://mohfw.gov.in/sites/default/files/NCAHP%20Act_1.pdf" },
+        { name: "RCI Act, 1992", pro: "A searchable register for clinical and rehabilitation professionals.", con: "Titles and routes confuse the public and students.", url: "https://rehabcouncil.nic.in" },
+        { name: "Who counts under the 2017 Act", pro: "A defined list of mental health professionals makes responsibility clear.", con: "Many counsellors and non-clinical psychologists fall outside it.", url: "https://nyaaya.org/themes/mental-health/" },
+      ],
+    };
+
+    const NEWS = [
+      { tag: "Court order", title: "Kerala High Court: verify before consulting (9 Dec 2026)", body: "The court directed NCAHP to issue a public advisory within three weeks. Next hearing: 20 January 2027.", note: "Check registration. We have not confirmed whether the advisory is out yet.", url: "https://www.livelaw.in/high-court/kerala-high-court/kerala-high-court-public-advisory-verification-psychologists-and-counsellors-registration-562063", src: "Source: LiveLaw" },
+      { tag: "Live", title: "NCAHP registration portal opens (7 Dec 2026)", body: "Open in three states, with others to follow.", note: "Eligible professionals in those states can apply.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346613&reg=48&lang=2", src: "Source: PIB (official)" },
+      { tag: "Draft", title: "Provisional registration rules (3 Nov 2026)", body: "Proposed route for some people already working who don't meet full criteria. Comments closed 4 December.", note: "This is not final.", url: "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2334877&reg=48&lang=2", src: "Source: PIB (official)" },
+      { tag: "Notified", title: "NCAHP registration regulations (Sept 2026)", body: "Sets up State and Central registers, with renewal every five years.", note: "A degree alone does not register you.", url: "https://www.therapycouncil.org/news/ncahp-registration-regulations-2026", src: "Source: Therapy Council" },
+      { tag: "Notified", title: "RCI renames psychology degrees (3 May 2026)", body: "For example, M.A. Clinical Psychology becomes Master in Clinical Psychology.", note: "Check updated nomenclature on the RCI portal.", url: "https://rehabcouncil.nic.in/document/change-of-nomenclature-of-courses-in-clinical-psychology-rehabilitation-psychology/", src: "Source: RCI (official)" },
+      { tag: "Upcoming", title: "Data protection duties start (13 May 2027)", body: "Consent, notice and security rules under the DPDP Rules take effect for organisations handling personal data.", note: "Upcoming compliance milestone.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf", src: "Source: PIB" },
+    ];
+
+    // ---------- Topics & Quiz ----------
+    let currentTopic = null;
+    function showTopics() {
+      currentTopic = null;
+      $("topicsGrid").hidden = false;
+      $("aqua").hidden = false;
+      $("quizForm").hidden = true;
+      $("quizResult").hidden = true;
+    }
+
+    function openQuiz(topic) {
+      currentTopic = topic;
+      $("topicsGrid").hidden = true;
+      $("aqua").hidden = true;
+      $("quizResult").hidden = true;
+      const f = $("quizForm");
+      f.hidden = false;
+
+      const dangerSel = document.createElement("select");
+      dangerSel.id = "qDanger";
+      dangerSel.append(el("option", "No"), el("option", "Yes or not sure"));
+      const dangerLbl = el("label", "Is anyone in danger now, or unable to stay safe?");
+      dangerLbl.append(dangerSel);
+
+      const fs = document.createElement("fieldset");
+      fs.append(el("legend", "What fits? Pick any"));
+      topic.symptoms.forEach((sym) => {
+        const l = el("label", "", "check");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = sym;
+        l.append(cb, sym);
+        fs.append(l);
+      });
+
+      const sevSel = document.createElement("select");
+      sevSel.id = "qSev";
+      [
+        "A little: daily tasks are manageable",
+        "Quite a lot: work, study or sleep are often hard",
+        "Severely: most days I can't manage",
+      ].forEach((txt, i) => {
+        const o = el("option", txt);
+        o.value = i;
+        sevSel.append(o);
+      });
+      const sevLbl = el("label", "How much is it affecting daily life?");
+      sevLbl.append(sevSel);
+
+      const btnRow = el("div", "", "row");
+      const submitBtn = el("button", "Show my result", "btn-accent");
+      submitBtn.type = "submit";
+      const backBtn = el("button", "Change topic", "btn-outline");
+      backBtn.type = "button";
+      backBtn.onclick = showTopics;
+      btnRow.append(submitBtn, backBtn);
+
+      f.replaceChildren(el("h3", topic.name), dangerLbl, fs, sevLbl, btnRow);
+      f.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    }
+
+    $("quizForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentTopic) return;
+      const danger = $("qDanger").value;
+      const sev = Number($("qSev").value);
+      const checked = [...$("quizForm").querySelectorAll("input[type=checkbox]:checked")].map((c) => c.value);
+
+      $("quizForm").hidden = true;
+      const res = $("quizResult");
+      res.hidden = false;
+
+      const again = el("button", "Start again", "btn-accent");
+      again.type = "button";
+      again.onclick = showTopics;
+
+      if (danger !== "No") {
+        res.replaceChildren(
+          el("p", "Get help now", "mute"),
+          el("h3", "Call 112 or Tele-MANAS 14416, or go to the nearest hospital. Stay with someone you trust."),
+          again
+        );
+        return;
+      }
+
+      let who = currentTopic.defaultPro;
+      if (sev === 1 && who === "Psychologist or counsellor") who = "Psychologist; see a clinical psychologist if it continues";
+      if (sev === 2 && who !== "Psychiatrist") who = "Psychiatrist or clinical psychologist";
+      if (currentTopic.name.startsWith("Memory")) who = "Psychiatrist or neurologist, with a psychologist for assessment";
+
+      const ul = document.createElement("ul");
+      ul.style.cssText = "margin:0;padding-left:1.2rem;font-size:0.94rem";
+      ul.append(el("li", "What is your qualification and registration number?"));
+      if (checked.length) ul.append(el("li", "Have you worked with these: " + checked.join(", ") + "?"));
+      ul.append(el("li", "If this doesn't feel right, can we change the approach or can you refer me?"));
+
+      res.replaceChildren(
+        el("p", "A good place to start", "mute"),
+        el("h3", who),
+        el("p", "Therapies you may hear about: " + currentTopic.therapies + "."),
+        ul,
+        again
+      );
+    });
+
+    TOPICS.forEach((t) => {
+      const b = el("button", t.name, "topic-btn");
+      b.type = "button";
+      b.style.backgroundColor = t.tint;
+      b.onclick = () => openQuiz(t);
+      $("topicsGrid").append(b);
+    });
+
+    // ---------- 16 Character Flip Cards ----------
+    function avatarMarkup(glyph, accent) {
+      let extra = "";
+      if (glyph === "doctor") extra = `<path d="M33 48v7m14-7v7M33 55h14" stroke="#fff" stroke-width="2.2" fill="none"/>`;
+      else if (glyph === "mind") extra = `<circle cx="40" cy="18" r="3" fill="${accent}"/>`;
+      else if (glyph === "heart") extra = `<path d="M40 58s-7-4.5-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 47 49c0 4.5-7 9-7 9z" fill="#fff"/>`;
+      else if (glyph === "book") extra = `<rect x="33" y="48" width="14" height="10" rx="1.5" fill="#fff"/>`;
+      else if (glyph === "people") extra = `<circle cx="24" cy="37" r="6" fill="${accent}" opacity="0.35"/><circle cx="56" cy="37" r="6" fill="${accent}" opacity="0.35"/>`;
+      else if (glyph === "art") extra = `<path d="M31 56l18-10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+      else if (glyph === "pulse") extra = `<path d="M29 53h5l3-5 4 9 3-4h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      else if (glyph === "shield") extra = `<path d="M40 46l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z" fill="#fff"/>`;
+
+      return `<svg viewBox="0 0 80 80" class="avatar-svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#fff" stroke="${accent}" stroke-width="2.5"/>
+        <circle cx="40" cy="30" r="11" fill="#f1c29b"/>
+        <path d="M24 62c2-12 10-18 16-18s14 6 16 18" fill="${accent}"/>
+        ${extra}
+        <circle cx="36" cy="30" r="1.4" fill="#222"/>
+        <circle cx="44" cy="30" r="1.4" fill="#222"/>
+        <path d="M36 34.5q4 3 8 0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    ROLES.forEach((item) => {
+      const wrap = el("div", "", "flip-wrap");
+      const btn = el("button", "", "flip-card");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", "false");
+
+      const front = el("div", "", "flip-face flip-front");
+      front.style.backgroundColor = item.color;
+      front.innerHTML = `
+        <span class="role-badge" style="color:${item.accent}">${item.badge}</span>
+        ${avatarMarkup(item.glyph, item.accent)}
+        <div>
+          <h3>${item.role}</h3>
+          <div class="flip-hint">Tap to flip</div>
+        </div>
+      `;
+
+      const back = el("div", "", "flip-face flip-back");
+      back.style.borderColor = item.accent;
+      const regHtml = item.regUrl
+        ? `<a href="${item.regUrl}" target="_blank" rel="noopener noreferrer">${item.regulator}</a>`
+        : `<span class="mute">${item.regulator}</span>`;
+      back.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h3 style="color:${item.accent};font-size:0.98rem">${item.role}</h3>
+          <p>${item.summary}</p>
+          <p style="color:var(--mute)"><strong style="color:var(--fg)">Helps with:</strong> ${item.helpsWith}</p>
+        </div>
+        <div class="flip-reg"><strong>Check:</strong> ${regHtml}</div>
+      `;
+      const link = back.querySelector("a");
+      if (link) link.addEventListener("click", (e) => e.stopPropagation());
+
+      btn.append(front, back);
+      btn.addEventListener("click", () => {
+        const flipped = btn.classList.toggle("is-flipped");
+        btn.setAttribute("aria-pressed", String(flipped));
+      });
+      wrap.append(btn);
+      $("rolesGrid").append(wrap);
+    });
+
+    $("resetCards").addEventListener("click", () => {
+      document.querySelectorAll(".flip-card").forEach((c) => {
+        c.classList.remove("is-flipped");
+        c.setAttribute("aria-pressed", "false");
+      });
+    });
+
+    // ---------- Policy Lab ----------
+    function updateState() {
+      const idx = $("stateSelect").selectedIndex;
+      $("stateOut").textContent =
+        idx < 3
+          ? "Open: eligible psychologists and counsellors can apply on the portal."
+          : "Not open at launch. Other states are being added in phases; check the portal.";
+    }
+    $("stateSelect").addEventListener("change", updateState);
+    updateState();
+
+    function renderPolicies(key) {
+      $("tabPub").classList.toggle("active", key === "pub");
+      $("tabPro").classList.toggle("active", key === "pro");
+      $("polList").replaceChildren(
+        ...POLICIES[key].map((p) => {
+          const box = el("div", "", "pol-item");
+          const a = el("a", "Source");
+          a.href = p.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.style.fontSize = "0.82rem";
+          box.append(el("strong", p.name), el("p", "Pro: " + p.pro), el("p", "Con: " + p.con), a);
+          return box;
+        })
+      );
+    }
+    $("tabPub").addEventListener("click", () => renderPolicies("pub"));
+    $("tabPro").addEventListener("click", () => renderPolicies("pro"));
+    renderPolicies("pub");
+
+    // ---------- News ----------
+    function renderNews() {
+      const filter = $("newsFilter").value;
+      const items = filter === "All" ? NEWS : NEWS.filter((n) => n.tag === filter);
+      $("newsGrid").replaceChildren(
+        ...items.map((n) => {
+          const card = el("article", "", "card");
+          const a = el("a", n.src);
+          a.href = n.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.style.cssText = "margin-top:auto;font-size:0.84rem;font-weight:700";
+          card.append(
+            el("span", n.tag, "tag"),
+            el("h3", n.title),
+            el("p", n.body, "mute"),
+            el("p", "For you: " + n.note),
+            a
+          );
+          return card;
+        })
+      );
+    }
+    $("newsFilter").addEventListener("change", renderNews);
+    renderNews();
+
+    // ---------- Pixel Fish Assistant ----------
+    let swim = 0;
+    const DANGER_RE = /suicid|kill(ing)? (myself|me\b)|end(ing)? (my life|it all)|(want|wanted|wish) to die|wanna die|wish i (was|were) dead|self[- ]?harm|(hurt|cut|harm)(ing)? myself|better off dead|reason to live|(don'?t|do not) want to (live|be alive|exist)|hits me|hitting me|beats me|abus|unsafe|overdos/;
+    const WORD_RES = [
+      /stress|anxi|worr|panic|exam|pressure|sleep|nervous|overthink/,
+      /sad|low\b|depress|grie|died|loss|lonely|alone|crying|cry\b|empty/,
+      /relationship|marriage|husband|wife|partner|family|parents|divorce|separat|break ?up|fight/,
+      /trauma|flashback|nightmare|accident|assault|attack/,
+      /child|kid\b|son\b|daughter|teen|school|adhd|autis/,
+      /alcohol|drink|smok|tobacco|drug|substance|gambl|betting|gaming|addict|screen time/,
+      /memory|forget|confus|dementia|elderly|grand(ma|pa|mother|father)/,
+      /voices|hallucin|seeing things|hearing things|paranoi|manic|mania|no sleep/,
+    ];
+
+    $("askForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const out = $("askOut");
+      const q = $("mind").value.toLowerCase().replace(/\u2019/g, "'").replace(/(substance|drug|alcohol) abuse/g, "$1").trim();
+      if (!q) {
+        out.replaceChildren(el("p", "Type a few words first, or pick a tile above."));
+        return;
+      }
+      if (DANGER_RE.test(q)) {
+        out.replaceChildren(el("p", "You deserve help from a person now. Call 112 or Tele-MANAS 14416 (free, 24x7). If you can, stay with someone you trust.", "sos-box"));
+        return;
+      }
+      let hits = WORD_RES.map((r, i) => (r.test(q) ? i : -1)).filter((i) => i >= 0).slice(0, 3);
+      const msg = el("p", hits.length ? "These topics may be close. Open one:" : "I couldn't match that. This is a good place to start:");
+      msg.style.width = "100%";
+      if (!hits.length) hits = [8];
+      out.replaceChildren(
+        msg,
+        ...hits.map((i) => {
+          const b = el("button", TOPICS[i].name, "gold-btn");
+          b.type = "button";
+          b.onclick = () => openQuiz(TOPICS[i]);
+          return b;
+        })
+      );
+      swim = 60;
+    });
+    $("mind").addEventListener("input", () => $("askOut").replaceChildren());
+
+    (() => {
+      const c = $("tank");
+      const g = c.getContext("2d");
+      const box = $("aqua");
+      const inp = $("mind");
+      let w = 0, h = 0, m = null, on = false, raf = 0;
+      const colors = ["#ffd166", "#ff8a65", "#7fe3d0", "#f6a5c0", "#9ec5ff"];
+      const F = Array.from({ length: 22 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 2,
+        vy: 0,
+        c: colors[i % 5],
+        s: 2 + (i % 3),
+      }));
+
+      function size() {
+        const d = window.devicePixelRatio || 1;
+        const nw = box.clientWidth;
+        const nh = box.clientHeight;
+        if (!nw) return;
+        if (!w) F.forEach((f) => { f.x *= nw; f.y *= nh; });
+        w = nw; h = nh;
+        c.width = w * d;
+        c.height = h * d;
+        g.setTransform(d, 0, 0, d, 0, 0);
+      }
+
+      function draw() {
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = "rgba(255,255,255,.18)";
+        const t = performance.now() / 40;
+        for (let i = 0; i < 14; i++) g.fillRect((i * 97) % w, h - ((t + i * 53) % h), 3, 3);
+        F.forEach((f) => {
+          const u = f.s, dir = f.vx < 0 ? -1 : 1;
+          g.fillStyle = f.c;
+          const px = (a, b, W, H) => g.fillRect(Math.round(f.x + (dir > 0 ? a : -a - W) * u), Math.round(f.y + b * u), W * u, H * u);
+          px(-2, -2, 5, 5); px(3, -1, 2, 3); px(-4, -1, 2, 3); px(-6, -3, 2, 2); px(-6, 2, 2, 2);
+          g.fillStyle = "#06222f";
+          px(2, -1, 1, 1);
+        });
+      }
+
+      function step() {
+        let goal = null;
+        const a = box.getBoundingClientRect();
+        const r = inp.getBoundingClientRect();
+        if (swim > 0) {
+          swim--;
+          goal = [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 0.09];
+        } else if (document.activeElement === inp) {
+          g.font = getComputedStyle(inp).font;
+          goal = [r.left - a.left + Math.min(r.width - 12, 14 + g.measureText(inp.value).width), r.top - a.top + r.height / 2, 0.012];
+        }
+        F.forEach((f) => {
+          f.vx += (Math.random() - 0.5) * 0.25;
+          f.vy += (Math.random() - 0.5) * 0.2;
+          if (goal) {
+            const dx = goal[0] - f.x, dy = goal[1] - f.y, d = Math.hypot(dx, dy) || 1;
+            f.vx += (dx / d) * goal[2] * 4;
+            f.vy += (dy / d) * goal[2] * 4;
+          }
+          if (m) {
+            const dx = f.x - m[0], dy = f.y - m[1], d = Math.hypot(dx, dy) || 1;
+            if (d < 90) { f.vx += (dx / d) * 0.9; f.vy += (dy / d) * 0.9; }
+          }
+          const v = Math.hypot(f.vx, f.vy), max = swim ? 4 : 1.8;
+          if (v > max) { f.vx *= max / v; f.vy *= max / v; }
+          f.x += f.vx; f.y += f.vy;
+          if (f.x < 10) f.vx += 0.3;
+          if (f.x > w - 10) f.vx -= 0.3;
+          if (f.y < 10) f.vy += 0.3;
+          if (f.y > h - 10) f.vy -= 0.3;
+        });
+        draw();
+        raf = on ? requestAnimationFrame(step) : 0;
+      }
+
+      box.onpointermove = (e) => { const a = box.getBoundingClientRect(); m = [e.clientX - a.left, e.clientY - a.top]; };
+      box.onpointerleave = box.onpointerup = box.onpointercancel = () => (m = null);
+      new ResizeObserver(() => { size(); if (w) draw(); }).observe(box);
+      if (!calm) {
+        new IntersectionObserver((entries) => {
+          on = entries[0].isIntersecting;
+          if (on && !raf) raf = requestAnimationFrame(step);
+        }).observe(box);
+      }
+    })();
+  </script>
+</body>
+</html>
